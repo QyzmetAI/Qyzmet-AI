@@ -1,0 +1,46 @@
+name: CI Skeleton
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build-test:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        project: [web, api, model]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PNPM
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build ${{ matrix.project }}
+        run: echo "TODO build ${{ matrix.project }}"
+
+      - name: Lint ${{ matrix.project }}
+        run: echo "TODO lint ${{ matrix.project }}"
+
+      - name: Typecheck ${{ matrix.project }}
+        run: echo "TODO typecheck ${{ matrix.project }}"
+
+      - name: Test ${{ matrix.project }}
+        run: echo "TODO test ${{ matrix.project }}"

@@ -567,7 +567,7 @@ Canvas: Open→Edit→Export→links/history in Library.
   * **Step Dependencies**: —
   * **User Instructions**: Установите `pnpm` ≥8.
 
-* [ ] Step 2: CI skeleton (GitHub Actions)
+* [x] Step 2: CI skeleton (GitHub Actions)
 
   * **Task**: Добавить пайплайн: install → build → lint → typecheck → test (placeholders).
   * **Files**:
