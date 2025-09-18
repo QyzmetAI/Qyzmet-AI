@@ -607,7 +607,7 @@ Canvas: Open→Edit→Export→links/history in Library.
   * **Step Dependencies**: Step 3
   * **User Instructions**: Скопируйте unit‑файлы в `/etc/systemd/system`, `systemctl enable --now qyzmetai`.
 
-* [ ] Step 5: GPU & LO & Fonts images
+* [x] Step 5: GPU & LO & Fonts images
 
   * **Task**: Dockerfiles для `model` (CUDA + `nvidia-container-toolkit` runtime), образ для export с LibreOffice headless и TNR.
   * **Files**:
@@ -1258,3 +1258,4 @@ Canvas: Open→Edit→Export→links/history in Library.
 * pnpm -w build
 * prisma migrate dev / deploy (if Prisma is used)
 * docker compose up -d (if infra touched)
+
