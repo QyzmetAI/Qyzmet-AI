@@ -733,7 +733,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `web/components/LanguageToggle.tsx`
   * **Step Dependencies**: Step 12
 
-* [ ] Step 15: API client & state
+* [x] Step 15: API client & state
 
   * **Task**: TanStack Query, Axios OpenAPI client генерация, Zustand для UI/WS.
   * **Files**:
