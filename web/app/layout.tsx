@@ -14,7 +14,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ru">
-      <body>{children}</body>
+      <body className="bg-surface text-text-primary">
+        <main className="min-h-screen">{children}</main>
+      </body>
     </html>
   );
 }
