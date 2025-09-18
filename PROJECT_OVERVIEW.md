@@ -843,7 +843,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 
 ## LLM Orchestration & Chat
 
-* [ ] Step 25: FastAPI model sidecar skeleton
+* [x] Step 25: FastAPI model sidecar skeleton
 
   * **Task**: `/infer` РєРѕРЅС‚СЂР°РєС‚ (strict JSON), С‚Р°Р№РјР°СѓС‚С‹, СЃС…РµРјР° РѕС‚РІРµС‚Р°.
   * **Files**:
