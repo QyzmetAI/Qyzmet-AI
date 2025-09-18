@@ -1,7 +1,7 @@
 import { Global, Injectable, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { plainToInstance, Transform } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, IsString, Max, Min, validateSync } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, Max, Min, MinLength, validateSync } from 'class-validator';
 
 type RawConfig = Record<string, unknown>;
 
@@ -20,6 +20,10 @@ class EnvironmentVariables {
   @IsBoolean()
   @IsOptional()
   SWAGGER_ENABLED = false;
+
+  @IsString()
+  @MinLength(1)
+  DATABASE_URL!: string;
 }
 
 function validate(config: RawConfig): EnvironmentVariables {
@@ -73,5 +77,9 @@ export class AppConfigService {
       .split(',')
       .map((origin) => origin.trim())
       .filter(Boolean);
+  }
+
+  get databaseUrl(): string {
+    return this.configService.get<string>('DATABASE_URL', { infer: true });
   }
 }

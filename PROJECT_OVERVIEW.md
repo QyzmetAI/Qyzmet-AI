@@ -1,4 +1,4 @@
-﻿QyzmetAI — Project Master (Codex SSoT)
+QyzmetAI — Project Master (Codex SSoT)
 
 READ FIRST
 
@@ -638,7 +638,7 @@ Canvas: Open→Edit→Export→links/history in Library.
   * **Step Dependencies**: Step 1
   * **User Instructions**: Настройте `API_PORT`, CORS домены.
 
-* [ ] Step 7: ORM & DB connection (PG15)
+* [x] Step 7: ORM & DB connection (PG15)
 
   * **Task**: Подключить TypeORM/Prisma (выбрать один; план — Prisma). Настроить миграции.
   * **Files**:
@@ -1258,4 +1258,5 @@ Canvas: Open→Edit→Export→links/history in Library.
 * pnpm -w build
 * prisma migrate dev / deploy (if Prisma is used)
 * docker compose up -d (if infra touched)
+
 

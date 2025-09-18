@@ -5,10 +5,11 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { RolesGuard } from './common/guards/roles.guard';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { AppConfigModule } from './config/config.module';
+import { PrismaModule } from './db/prisma.service';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [AppConfigModule],
+  imports: [AppConfigModule, PrismaModule],
   controllers: [HealthController],
   providers: [
     {

@@ -12,6 +12,7 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 import { AppModule } from './app.module';
 import { AppConfigService } from './config/config.module';
+import { PrismaService } from './db/prisma.service';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -22,6 +23,8 @@ async function bootstrap() {
   );
 
   const config = app.get(AppConfigService);
+  const prismaService = app.get(PrismaService);
+  await prismaService.enableShutdownHooks(app);
 
   await app.register(helmet, { crossOriginEmbedderPolicy: false });
   await app.register(cors, {
@@ -34,7 +37,7 @@ async function bootstrap() {
         return callback(null, true);
       }
 
-      logger.warn(Запрет CORS для домена: );
+      logger.warn(`CORS blocked for origin: ${origin}`);
       return callback(new Error('Origin not allowed'), false);
     },
     credentials: true,
@@ -56,7 +59,7 @@ async function bootstrap() {
   if (config.swaggerEnabled) {
     const swaggerConfig = new DocumentBuilder()
       .setTitle('QyzmetAI API')
-      .setDescription('REST API для QyzmetAI')
+      .setDescription('REST API for QyzmetAI')
       .setVersion('1.0.0')
       .build();
     const document = SwaggerModule.createDocument(app, swaggerConfig);
@@ -67,10 +70,10 @@ async function bootstrap() {
 
   const port = config.port;
   await app.listen({ port, host: '0.0.0.0' });
-  logger.log(API запущен на порту );
+  logger.log(`API started on port ${port}`);
 }
 
 bootstrap().catch((error) => {
-  console.error('Не удалось запустить API', error);
+  console.error('Failed to start API', error);
   process.exit(1);
 });

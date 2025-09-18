@@ -13,22 +13,16 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 1: Initialize monorepo + workspaces
+[ ] Step 7: ORM & DB connection (PG15)
 
-  * **Task**: Scaffold `pnpm` workspaces: `web`, `api`, `model`, `infra`, `packages/{types,ui,i18n,eslint-config}`; root tsconfig; editorconfig; commit hooks.
+  * **Task**: Подключить TypeORM/Prisma (выбрать один; план — Prisma). Настроить миграции.
   * **Files**:
 
-    * `package.json`: pnpm workspaces
-    * `pnpm-workspace.yaml`: workspace globs
-    * `tsconfig.base.json`: базовые настройки TS
-    * `.editorconfig`: базовая конфигурация
-    * `.gitignore`: игнор стандартных артефактов
-    * `.gitattributes`: нормализация окончаний строк
-    * `packages/eslint-config/index.js`: общая конфигурация ESLint (RU комменты)
-    * `.prettierrc`: стиль кода
-    * `README.md`: обзор, запуск
-  * **Step Dependencies**: —
-  * **User Instructions**: Установите `pnpm` ≥8.
+    * `api/prisma/schema.prisma`: базовые модели (пустые)
+    * `api/src/db/prisma.service.ts`
+    * `api/src/db/README.md`: команды миграций
+  * **Step Dependencies**: Step 6
+  * **User Instructions**: `pnpm prisma migrate dev` (dev), `prisma migrate deploy` (prod).
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
@@ -51,12 +45,9 @@ You also have permission to update the implementation plan if needed. If you upd
 - Diffs must be minimal, self‑contained, and compile; keep unrelated files untouched.
 - Definition of Done: all commands succeed (lint, typecheck, tests, build); no security/i18n regressions; OTEL added where relevant; the step is ticked in PROJECT_OVERVIEW.md via update_plan_patch.
 
-6) Rules:
-- Make a commit after every step
+6) IMPORTANT RULES:
+- Make a commit after every step and write detailed Message with description of changes in every commit.
 - Write code by using best practices
 - Write me instructions if something is need from me
 - Write me in chat ONLY IN RUSSIAN LANGUAGE
 - After compliting the step mark this step as completed in @PROJECT_OVERVIEW.md
-
-If Blocked
-- Do NOT produce speculative code. Return notes with a precise split/clarification request, and stop.
