@@ -8,10 +8,11 @@ import { AppConfigModule } from './config/config.module';
 import { PrismaModule } from './db/prisma.service';
 import { UsersModule } from './modules/users/users.module';
 import { ChatsModule } from './modules/chats/chats.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule],
+  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule],
   controllers: [HealthController],
   providers: [
     {
@@ -29,4 +30,6 @@ import { HealthController } from './health/health.controller';
   ],
 })
 export class AppModule {}
+
+
 

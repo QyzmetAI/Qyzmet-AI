@@ -747,7 +747,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## AuthN/Z
 
-* [ ] Step 16: Auth module (pwd + lockout)
+* [x] Step 16: Auth module (pwd + lockout)
 
   * **Task**: Local strategy, pwd policy (≥12, classes), 10 неудач → 15m lockout, rate limit.
   * **Files**:
@@ -1258,6 +1258,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 * pnpm -w build
 * prisma migrate dev / deploy (if Prisma is used)
 * docker compose up -d (if infra touched)
+
 
 
 
