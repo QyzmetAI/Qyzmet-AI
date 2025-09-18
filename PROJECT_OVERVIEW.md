@@ -695,7 +695,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Web Foundation (Next.js)
 
-* [ ] Step 12: Next.js app shell + routing
+* [x] Step 12: Next.js app shell + routing
 
   * **Task**: Настроить RSC (app dir), маршруты: `/login,/chats,/messages,/library,/canvas,/journal,/admin,/analytics,/search`.
   * **Files**:
