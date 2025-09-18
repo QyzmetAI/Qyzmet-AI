@@ -769,7 +769,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/auth/aitu.strategy.ts` (sim)
   * **Step Dependencies**: Step 16
 
-* [ ] Step 18: JWT + refresh rotation + sessions list
+* [x] Step 18: JWT + refresh rotation + sessions list
 
   * **Task**: Access(15m)/Refresh(30d) с ротацией, Redis ревокация, list devices, logout-all.
   * **Files**:

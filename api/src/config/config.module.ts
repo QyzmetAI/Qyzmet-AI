@@ -24,6 +24,30 @@ class EnvironmentVariables {
   @IsString()
   @MinLength(1)
   DATABASE_URL!: string;
+
+  @IsString()
+  @MinLength(32)
+  JWT_ACCESS_SECRET!: string;
+
+  @IsString()
+  @MinLength(32)
+  JWT_REFRESH_SECRET!: string;
+
+  @Transform(({ value }) => Number(value))
+  @IsInt()
+  @Min(60)
+  @Max(3600)
+  JWT_ACCESS_TTL = 15 * 60;
+
+  @Transform(({ value }) => Number(value))
+  @IsInt()
+  @Min(24 * 60 * 60)
+  @Max(90 * 24 * 60 * 60)
+  JWT_REFRESH_TTL = 30 * 24 * 60 * 60;
+
+  @IsString()
+  @MinLength(1)
+  REDIS_URL!: string;
 }
 
 function validate(config: RawConfig): EnvironmentVariables {
@@ -82,4 +106,25 @@ export class AppConfigService {
   get databaseUrl(): string {
     return this.configService.get<string>('DATABASE_URL', { infer: true });
   }
+
+  get jwtAccessSecret(): string {
+    return this.configService.get<string>('JWT_ACCESS_SECRET', { infer: true });
+  }
+
+  get jwtRefreshSecret(): string {
+    return this.configService.get<string>('JWT_REFRESH_SECRET', { infer: true });
+  }
+
+  get jwtAccessTtlSeconds(): number {
+    return this.configService.get<number>('JWT_ACCESS_TTL', { infer: true });
+  }
+
+  get jwtRefreshTtlSeconds(): number {
+    return this.configService.get<number>('JWT_REFRESH_TTL', { infer: true });
+  }
+
+  get redisUrl(): string {
+    return this.configService.get<string>('REDIS_URL', { infer: true });
+  }
 }
+

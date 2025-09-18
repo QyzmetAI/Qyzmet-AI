@@ -5,6 +5,8 @@ import { User, UserRole } from '@prisma/client';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import type { FastifyRequest } from 'fastify';
 
+import { SessionsService } from './sessions.service';
+
 class LocalLoginDto {
   @IsString()
   @MinLength(1)
@@ -30,11 +32,25 @@ export class LocalLoginResponseDto {
 
   @ApiProperty({ enum: UserRole })
   role!: UserRole;
+
+  @ApiProperty({ example: 900 })
+  expiresIn!: number;
+
+  @ApiProperty()
+  accessToken!: string;
+
+  @ApiProperty()
+  refreshToken!: string;
+
+  @ApiProperty({ format: 'uuid' })
+  sessionId!: string;
 }
 
 @ApiTags('auth')
 @Controller({ path: 'auth', version: '1' })
 export class AuthController {
+  constructor(private readonly sessionsService: SessionsService) {}
+
   @UseGuards(AuthGuard('local'))
   @Post('login')
   @HttpCode(HttpStatus.OK)
@@ -42,12 +58,22 @@ export class AuthController {
   @ApiOkResponse({ description: 'Успешный вход', type: LocalLoginResponseDto })
   async login(@Body() _dto: LocalLoginDto, @Req() req: LocalAuthRequest): Promise<LocalLoginResponseDto> {
     const user = req.user;
+    const userAgentHeader = req.headers['user-agent'];
+    const userAgent = Array.isArray(userAgentHeader) ? userAgentHeader[0] : userAgentHeader ?? undefined;
+
+    const tokens = await this.sessionsService.issueNewSession(user, {
+      ip: req.ip,
+      userAgent,
+    });
 
     return {
       success: true,
       userId: user.id,
       role: user.role,
+      expiresIn: tokens.accessTokenExpiresIn,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      sessionId: tokens.sessionId,
     };
   }
 }
-

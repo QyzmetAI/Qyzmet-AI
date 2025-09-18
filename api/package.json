@@ -23,7 +23,10 @@
     "passport": "^0.7.0",
     "passport-local": "^1.0.0",
     "reflect-metadata": "^0.1.13",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "@nestjs/jwt": "^10.2.0",
+    "passport-jwt": "^4.0.1",
+    "ioredis": "^5.3.2"
   },
   "devDependencies": {
     "@types/node": "^20.12.7",
@@ -31,6 +34,7 @@
     "prisma": "^5.16.1",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
-    "typescript": "^5.4.5"
+    "typescript": "^5.4.5",
+    "@types/passport-jwt": "^3.0.9"
   }
 }

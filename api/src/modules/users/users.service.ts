@@ -37,6 +37,13 @@ export interface CreateSessionInput {
   lastUsedAt?: Date;
 }
 
+export interface UpdateSessionInput {
+  refreshTokenHash?: string;
+  userAgent?: string | null;
+  ip?: string | null;
+  lastUsedAt?: Date;
+}
+
 @Injectable()
 export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
@@ -125,6 +132,28 @@ export class UsersService {
       ip: payload.ip?.trim() ?? null,
       lastUsedAt: payload.lastUsedAt ?? new Date(),
     });
+  }
+
+  async updateSession(id: string, payload: UpdateSessionInput): Promise<Session> {
+    const data: Prisma.SessionUpdateInput = {};
+
+    if (payload.refreshTokenHash !== undefined) {
+      data.refreshTokenHash = payload.refreshTokenHash.trim();
+    }
+
+    if (payload.userAgent !== undefined) {
+      data.userAgent = payload.userAgent ? payload.userAgent.slice(0, 512) : null;
+    }
+
+    if (payload.ip !== undefined) {
+      data.ip = payload.ip ? payload.ip.trim() : null;
+    }
+
+    if (payload.lastUsedAt !== undefined) {
+      data.lastUsedAt = payload.lastUsedAt;
+    }
+
+    return this.usersRepository.updateSession(id, data);
   }
 
   async touchSession(sessionId: string): Promise<Session> {
