@@ -651,7 +651,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Database & Migrations (Core)
 
-* [ ] Step 8: Core entities batch 1 (users/sessions/departments)
+* [x] Step 8: Core entities batch 1 (users/sessions/departments)
 
   * **Task**: Смоделировать таблицы Users, Sessions, Departments c индексами.
   * **Files**:
@@ -663,7 +663,7 @@ Canvas: Open→Edit→Export→links/history in Library.
   * **Step Dependencies**: Step 7
   * **User Instructions**: Выполнить миграции.
 
-* [ ] Step 9: Core entities batch 2 (chats/chat\_messages/citations)
+* [x] Step 9: Core entities batch 2 (chats/chat\_messages/citations)
 
   * **Task**: Таблицы чат‑сущностей, триггер лимита 10 user‑сообщений.
   * **Files**:

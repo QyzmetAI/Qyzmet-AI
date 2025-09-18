@@ -6,10 +6,12 @@ import { RolesGuard } from './common/guards/roles.guard';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { AppConfigModule } from './config/config.module';
 import { PrismaModule } from './db/prisma.service';
+import { UsersModule } from './modules/users/users.module';
+import { ChatsModule } from './modules/chats/chats.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule],
+  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule],
   controllers: [HealthController],
   providers: [
     {
@@ -27,3 +29,4 @@ import { HealthController } from './health/health.controller';
   ],
 })
 export class AppModule {}
+

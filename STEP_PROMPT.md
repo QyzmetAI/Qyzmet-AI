@@ -13,16 +13,15 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-[ ] Step 7: ORM & DB connection (PG15)
+[ ] Step 10: IM entities (conversations/members/messages/attachments/receipts)
 
-  * **Task**: Подключить TypeORM/Prisma (выбрать один; план — Prisma). Настроить миграции.
+  * **Task**: Модели IM с soft‑delete, FTS поля (simple+russian) и trgm.
   * **Files**:
 
-    * `api/prisma/schema.prisma`: базовые модели (пустые)
-    * `api/src/db/prisma.service.ts`
-    * `api/src/db/README.md`: команды миграций
-  * **Step Dependencies**: Step 6
-  * **User Instructions**: `pnpm prisma migrate dev` (dev), `prisma migrate deploy` (prod).
+    * `api/prisma/schema.prisma`: im\_\* таблицы
+    * `api/prisma/migrations/*/fts.sql`: индексы GIN + trgm
+    * `api/src/modules/im/*` (skeleton)
+  * **Step Dependencies**: Step 9
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
@@ -50,4 +49,5 @@ You also have permission to update the implementation plan if needed. If you upd
 - Write code by using best practices
 - Write me instructions if something is need from me
 - Write me in chat ONLY IN RUSSIAN LANGUAGE
+- Write in chat not in JSON format, write like usual text
 - After compliting the step mark this step as completed in @PROJECT_OVERVIEW.md

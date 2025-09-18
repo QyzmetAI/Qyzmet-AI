@@ -6,3 +6,135 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum UserRole {
+  EMPLOYEE   @map("employee")
+  SUPERVISOR @map("supervisor")
+  ADMIN      @map("admin")
+}
+
+enum LanguageCode {
+  RU @map("ru")
+  KZ @map("kz")
+}
+
+enum ChatMessageRole {
+  USER      @map("user")
+  ASSISTANT @map("assistant")
+  SYSTEM    @map("system")
+}
+
+model User {
+  id           String        @id @default(uuid()) @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  deletedAt    DateTime?     @map("deleted_at")
+  username     String        @unique(map: "users_username_key") @db.VarChar(64)
+  passwordHash String?       @map("password_hash") @db.VarChar(255)
+  fullName     String        @map("full_name") @db.VarChar(255)
+  iin          String        @db.Char(12)
+  email        String?       @db.VarChar(320)
+  phone        String?       @db.VarChar(32)
+  role         UserRole      @default(EMPLOYEE)
+  langPref     LanguageCode  @default(RU) @map("lang_pref")
+  departmentId String?       @map("department_id") @db.Uuid
+  lockedUntil  DateTime?     @map("locked_until")
+
+  department   Department?   @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  sessions     Session[]
+  chats        Chat[]
+  chatMessages ChatMessage[] @relation("ChatMessageAuthor")
+
+  @@index([role, departmentId], map: "users_role_department_idx")
+  @@unique([iin], map: "users_iin_key")
+  @@map("users")
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+  deletedAt        DateTime? @map("deleted_at")
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @map("refresh_token_hash") @db.VarChar(128)
+  userAgent        String?   @map("user_agent") @db.VarChar(512)
+  ip               String?   @db.Inet
+  lastUsedAt       DateTime  @default(now()) @map("last_used_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, refreshTokenHash], map: "sessions_user_refresh_token_uniq")
+  @@index([lastUsedAt], map: "sessions_last_used_idx")
+  @@map("sessions")
+}
+
+model Department {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  nameRu    String   @map("name_ru") @db.VarChar(255)
+  nameKz    String   @map("name_kz") @db.VarChar(255)
+
+  users User[]
+
+  @@unique([nameRu, nameKz], map: "departments_name_locale_key")
+  @@map("departments")
+}
+
+model Chat {
+  id        String       @id @default(uuid()) @db.Uuid
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
+  deletedAt DateTime?    @map("deleted_at")
+  ownerId   String       @map("owner_id") @db.Uuid
+  archived  Boolean      @default(false)
+  lang      LanguageCode @map("lang")
+
+  owner    User          @relation(fields: [ownerId], references: [id])
+  messages ChatMessage[]
+
+  @@index([ownerId, archived], map: "chats_owner_archived_idx")
+  @@map("chats")
+}
+
+model ChatMessage {
+  id              String          @id @default(uuid()) @db.Uuid
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  deletedAt       DateTime?       @map("deleted_at")
+  chatId          String          @map("chat_id") @db.Uuid
+  authorId        String?         @map("author_id") @db.Uuid
+  role            ChatMessageRole
+  contentMarkdown String          @map("content_markdown") @db.Text
+  meta            Json?           @map("meta")
+  reported        Boolean         @default(false)
+
+  chat    Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  author  User?    @relation("ChatMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  citations Citation[]
+
+  @@index([chatId, createdAt], map: "chat_messages_chat_created_idx")
+  @@index([authorId], map: "chat_messages_author_idx")
+  @@map("chat_messages")
+}
+
+model Citation {
+  id             String      @id @default(uuid()) @db.Uuid
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
+  deletedAt      DateTime?   @map("deleted_at")
+  chatMessageId  String      @map("chat_message_id") @db.Uuid
+  docCode        String      @map("doc_code") @db.VarChar(128)
+  docName        String      @map("doc_name") @db.VarChar(255)
+  effectiveFrom  DateTime?   @map("effective_from")
+  articleNum     String?     @map("article_num") @db.VarChar(64)
+  articleTitle   String?     @map("article_title") @db.VarChar(512)
+  pages          Int[]       @db.Int4
+  score          Decimal     @map("score") @db.Decimal(5, 4)
+
+  message ChatMessage @relation(fields: [chatMessageId], references: [id], onDelete: Cascade)
+
+  @@index([chatMessageId], map: "citations_message_idx")
+  @@map("citations")
+}
