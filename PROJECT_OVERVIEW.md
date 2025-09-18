@@ -623,7 +623,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 
 * [x] Step 6: NestJS bootstrap + config
 
-  * **Task**: РРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°С‚СЊ `api` (NestJS, Fastify), РєРѕРЅС„РёРі, РІР°Р»РёРґР°С†РёСЏ, OpenAPI, health endpoints.
+  * **Task**: РЅРёС†РёР°Р»РёР·РёСЂРѕРІР°С‚СЊ `api` (NestJS, Fastify), РєРѕРЅС„РёРі, РІР°Р»РёРґР°С†РёСЏ, OpenAPI, health endpoints.
   * **Files**:
 
     * `api/src/main.ts`: bootstrap Fastify, CORS, helmet
@@ -761,7 +761,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 
 * [x] Step 17: Simulated ECP/Aitu strategies
 
-  * **Task**: Р­РЅРґРїРѕРёРЅС‚С‹ СЃРёРјСѓР»СЏС†РёРё РІС…РѕРґР° (РІРІРѕРґ Р¤РРћ+РРРќ, РґРµРїР°СЂС‚Р°РјРµРЅС‚ РѕРїС†.), РІР°Р»РёРґР°С†РёСЏ С„РѕСЂРјР°С‚Р° РРРќ.
+  * **Task**: Р­РЅРґРїРѕРёРЅС‚С‹ СЃРёРјСѓР»СЏС†РёРё РІС…РѕРґР° (РІРІРѕРґ Р¤Рћ+Рќ, РґРµРїР°СЂС‚Р°РјРµРЅС‚ РѕРїС†.), РІР°Р»РёРґР°С†РёСЏ С„РѕСЂРјР°С‚Р° Рќ.
   * **Files**:
 
     * `api/src/modules/auth/ecp-aitu.controller.ts`
@@ -813,7 +813,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `api/src/modules/templates/frontmatter.ts`
   * **Step Dependencies**: Step 11
 
-* [ ] Step 22: Library UI (list, filters, search)
+* [x] Step 22: Library UI (list, filters, search)
 
   * **Task**: РЎРїРёСЃРѕРє С€Р°Р±Р»РѕРЅРѕРІ/РєР°РЅРІР°СЃРѕРІ, РјРµС‚Р°РґР°РЅРЅС‹Рµ, РїРѕРёСЃРє/С„РёР»СЊС‚СЂС‹, РґРµР№СЃС‚РІРёСЏ Generate/Download.
   * **Files**:
@@ -1098,7 +1098,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 
 * [ ] Step 49: OTEL traces + Prom metrics + Loki logs
 
-  * **Task**: РРЅС‚РµРіСЂР°С†РёСЏ OTEL SDK РІ API/Model/Web, Р±Р°Р·РѕРІС‹Рµ РјРµС‚СЂРёРєРё, РєРѕСЂСЂРµР»СЏС†РёСЏ Р·Р°РїСЂРѕСЃРѕРІ.
+  * **Task**: РЅС‚РµРіСЂР°С†РёСЏ OTEL SDK РІ API/Model/Web, Р±Р°Р·РѕРІС‹Рµ РјРµС‚СЂРёРєРё, РєРѕСЂСЂРµР»СЏС†РёСЏ Р·Р°РїСЂРѕСЃРѕРІ.
   * **Files**:
 
     * `api/src/telemetry/otel.ts`
@@ -1110,7 +1110,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 
 * [ ] Step 50: PII masking, headers, CORS, rate limits/quotas
 
-  * **Task**: РњР°СЃРєРёСЂРѕРІР°РЅРёРµ РРРќ/РїРѕС‡С‚С‹/С‚РµР»., secure headers, Р»РёРјРёС‚С‹ РґР»СЏ LLM/IM.
+  * **Task**: РњР°СЃРєРёСЂРѕРІР°РЅРёРµ Рќ/РїРѕС‡С‚С‹/С‚РµР»., secure headers, Р»РёРјРёС‚С‹ РґР»СЏ LLM/IM.
   * **Files**:
 
     * `api/src/common/logging/pii-mask.ts`
@@ -1258,6 +1258,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 * pnpm -w build
 * prisma migrate dev / deploy (if Prisma is used)
 * docker compose up -d (if infra touched)
+
 
 
 
