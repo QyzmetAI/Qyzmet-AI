@@ -863,7 +863,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `api/src/modules/llm/index.ts`
   * **Step Dependencies**: Step 25
 
-* [ ] Step 27: LLM validators (Ajv JSON, RU/KZ detection, banned phrases)
+* [x] Step 27: LLM validators (Ajv JSON, RU/KZ detection, banned phrases)
 
   * **Task**: РЎС…РµРјР° РёР· СЃРїРµС†РёС„РёРєР°С†РёРё, CLD3/lingua РґРµС‚РµРєС‚РѕСЂ, РѕРґРЅРѕ Р°РІС‚РѕРїРµСЂРµСЃРїСЂР°С€РёРІР°РЅРёРµ.
   * **Files**:
