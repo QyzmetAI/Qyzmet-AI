@@ -873,7 +873,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `api/src/modules/llm/validators/banned.ts`
   * **Step Dependencies**: Step 26
 
-* [ ] Step 28: Chat APIs & storage
+* [x] Step 28: Chat APIs & storage
 
   * **Task**: `POST /api/chats`, `GET/POST /api/chats/:id/messages` (Р»РёРјРёС‚ 10), `POST /api/llm/ask` (С‚РµР»РµРјРµС‚СЂРёСЏ, РєРІРѕС‚С‹).
   * **Files**:
