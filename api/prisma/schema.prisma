@@ -24,6 +24,45 @@ enum ChatMessageRole {
   SYSTEM    @map("system")
 }
 
+enum ImMemberRole {
+  MEMBER @map("member")
+  ADMIN  @map("admin")
+}
+
+enum ImAttachmentType {
+  TEMPLATE   @map("template")
+  AI_MESSAGE @map("ai_message")
+}
+
+enum TemplateStatus {
+  DRAFT     @map("draft")
+  PUBLISHED @map("published")
+  ARCHIVED  @map("archived")
+}
+
+enum FileType {
+  DOCX @map("docx")
+  PDF  @map("pdf")
+}
+
+enum FileScanStatus {
+  CLEAN    @map("clean")
+  INFECTED @map("infected")
+  UNKNOWN  @map("unknown")
+}
+
+enum CaseStatus {
+  NEW     @map("new")
+  IN_WORK @map("in_work")
+  WAITING @map("waiting")
+  DONE    @map("done")
+}
+
+enum TaskStatus {
+  OPEN @map("open")
+  DONE @map("done")
+}
+
 model User {
   id           String        @id @default(uuid()) @db.Uuid
   createdAt    DateTime      @default(now()) @map("created_at")
@@ -44,6 +83,15 @@ model User {
   sessions     Session[]
   chats        Chat[]
   chatMessages ChatMessage[] @relation("ChatMessageAuthor")
+  imConversationsCreated ImConversation[] @relation("ImConversationsCreated")
+  imMemberships          ImMembership[]
+  imMessages             ImMessage[]      @relation("ImMessageSender")
+  imReadReceipts         ImReadReceipt[]
+  templates              Template[]
+  canvases               Canvas[]         @relation("UserCanvases")
+  cases                  Case[]           @relation("UserCases")
+  tasksAssigned          Task[]           @relation("TaskAssignee")
+  auditLogs              AuditLog[]       @relation("UserAuditLogs")
 
   @@index([role, departmentId], map: "users_role_department_idx")
   @@unique([iin], map: "users_iin_key")
@@ -69,12 +117,12 @@ model Session {
 }
 
 model Department {
-  id        String   @id @default(uuid()) @db.Uuid
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
+  id        String    @id @default(uuid()) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
   deletedAt DateTime? @map("deleted_at")
-  nameRu    String   @map("name_ru") @db.VarChar(255)
-  nameKz    String   @map("name_kz") @db.VarChar(255)
+  nameRu    String    @map("name_ru") @db.VarChar(255)
+  nameKz    String    @map("name_kz") @db.VarChar(255)
 
   users User[]
 
@@ -91,8 +139,9 @@ model Chat {
   archived  Boolean      @default(false)
   lang      LanguageCode @map("lang")
 
-  owner    User          @relation(fields: [ownerId], references: [id])
-  messages ChatMessage[]
+  owner        User          @relation(fields: [ownerId], references: [id])
+  messages     ChatMessage[]
+  imAttachments ImAttachment[]
 
   @@index([ownerId, archived], map: "chats_owner_archived_idx")
   @@map("chats")
@@ -110,9 +159,11 @@ model ChatMessage {
   meta            Json?           @map("meta")
   reported        Boolean         @default(false)
 
-  chat    Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
-  author  User?    @relation("ChatMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
-  citations Citation[]
+  chat         Chat          @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  author       User?         @relation("ChatMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  citations    Citation[]
+  imAttachments ImAttachment[]
+  canvases     Canvas[]
 
   @@index([chatId, createdAt], map: "chat_messages_chat_created_idx")
   @@index([authorId], map: "chat_messages_author_idx")
@@ -120,21 +171,278 @@ model ChatMessage {
 }
 
 model Citation {
-  id             String      @id @default(uuid()) @db.Uuid
-  createdAt      DateTime    @default(now()) @map("created_at")
-  updatedAt      DateTime    @updatedAt @map("updated_at")
-  deletedAt      DateTime?   @map("deleted_at")
-  chatMessageId  String      @map("chat_message_id") @db.Uuid
-  docCode        String      @map("doc_code") @db.VarChar(128)
-  docName        String      @map("doc_name") @db.VarChar(255)
-  effectiveFrom  DateTime?   @map("effective_from")
-  articleNum     String?     @map("article_num") @db.VarChar(64)
-  articleTitle   String?     @map("article_title") @db.VarChar(512)
-  pages          Int[]       @db.Int4
-  score          Decimal     @map("score") @db.Decimal(5, 4)
+  id            String      @id @default(uuid()) @db.Uuid
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+  deletedAt     DateTime?   @map("deleted_at")
+  chatMessageId String      @map("chat_message_id") @db.Uuid
+  docCode       String      @map("doc_code") @db.VarChar(128)
+  docName       String      @map("doc_name") @db.VarChar(255)
+  effectiveFrom DateTime?   @map("effective_from")
+  articleNum    String?     @map("article_num") @db.VarChar(64)
+  articleTitle  String?     @map("article_title") @db.VarChar(512)
+  pages         Int[]       @db.Int4
+  score         Decimal     @map("score") @db.Decimal(5, 4)
 
   message ChatMessage @relation(fields: [chatMessageId], references: [id], onDelete: Cascade)
 
   @@index([chatMessageId], map: "citations_message_idx")
   @@map("citations")
+}
+
+model ImConversation {
+  id          String   @id @default(uuid()) @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+  title       String?  @db.VarChar(255)
+  createdById String   @map("created_by") @db.Uuid
+
+  createdBy   User           @relation("ImConversationsCreated", fields: [createdById], references: [id])
+  memberships ImMembership[]
+  messages    ImMessage[]
+
+  @@index([createdById], map: "im_conversations_created_by_idx")
+  @@map("im_conversations")
+}
+
+model ImMembership {
+  id             String        @id @default(uuid()) @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+  deletedAt      DateTime?     @map("deleted_at")
+  conversationId String        @map("conversation_id") @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  role           ImMemberRole  @default(MEMBER)
+  joinedAt       DateTime      @default(now()) @map("joined_at")
+
+  conversation ImConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId], map: "im_memberships_conversation_user_uniq")
+  @@index([userId], map: "im_memberships_user_idx")
+  @@map("im_memberships")
+}
+
+model ImMessage {
+  id             String    @id @default(uuid()) @db.Uuid
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+  conversationId String    @map("conversation_id") @db.Uuid
+  senderId       String    @map("sender_id") @db.Uuid
+  text           String    @db.Text
+  clientMsgId    String    @map("client_msg_id") @db.Uuid
+
+  conversation ImConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User           @relation("ImMessageSender", fields: [senderId], references: [id])
+  attachments  ImAttachment[]
+  receipts     ImReadReceipt[]
+
+  @@unique([conversationId, clientMsgId], map: "im_messages_conversation_client_msg_uniq")
+  @@index([conversationId, createdAt], map: "im_messages_conversation_created_idx")
+  @@index([senderId], map: "im_messages_sender_idx")
+  @@map("im_messages")
+}
+
+model ImAttachment {
+  id            String            @id @default(uuid()) @db.Uuid
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+  deletedAt     DateTime?         @map("deleted_at")
+  messageId     String            @map("message_id") @db.Uuid
+  type          ImAttachmentType
+  templateId    String?           @map("template_id") @db.Uuid
+  chatId        String?           @map("chat_id") @db.Uuid
+  chatMessageId String?           @map("chat_message_id") @db.Uuid
+
+  message     ImMessage    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  chat        Chat?        @relation(fields: [chatId], references: [id])
+  chatMessage ChatMessage? @relation(fields: [chatMessageId], references: [id])
+  template    Template?    @relation(fields: [templateId], references: [id])
+
+  @@index([messageId], map: "im_attachments_message_idx")
+  @@map("im_attachments")
+}
+
+model ImReadReceipt {
+  id        String    @id @default(uuid()) @db.Uuid
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+  messageId String    @map("message_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  readAt    DateTime  @default(now()) @map("read_at")
+
+  message ImMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([messageId, userId], map: "im_read_receipts_message_user_uniq")
+  @@index([userId], map: "im_read_receipts_user_idx")
+  @@map("im_read_receipts")
+}
+
+model Template {
+  id            String         @id @default(uuid()) @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  deletedAt     DateTime?      @map("deleted_at")
+  titleRu       String         @map("title_ru") @db.VarChar(255)
+  titleKz       String         @map("title_kz") @db.VarChar(255)
+  descriptionRu String?        @map("description_ru") @db.Text
+  descriptionKz String?        @map("description_kz") @db.Text
+  status        TemplateStatus @default(DRAFT)
+  version       Int            @default(1)
+  ownerId       String         @map("owner_id") @db.Uuid
+  tags          String[]       @default([]) @db.Text
+
+  owner         User           @relation(fields: [ownerId], references: [id])
+  specs         TemplateSpec[]
+  imAttachments ImAttachment[]
+
+  @@index([status], map: "templates_status_idx")
+  @@map("templates")
+}
+
+model TemplateSpec {
+  id          String        @id @default(uuid()) @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+  deletedAt   DateTime?     @map("deleted_at")
+  templateId  String        @map("template_id") @db.Uuid
+  lang        LanguageCode
+  version     Int
+  markdown    String        @db.Text
+  frontMatter Json          @map("front_matter")
+
+  template Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, lang, version], map: "template_specs_template_lang_version_uniq")
+  @@map("template_specs")
+}
+
+model Canvas {
+  id            String       @id @default(uuid()) @db.Uuid
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+  deletedAt     DateTime?    @map("deleted_at")
+  title         String?      @db.VarChar(255)
+  ownerId       String       @map("owner_id") @db.Uuid
+  chatMessageId String?      @map("chat_message_id") @db.Uuid
+  contentJson   Json         @map("content_json")
+
+  owner       User        @relation("UserCanvases", fields: [ownerId], references: [id])
+  chatMessage ChatMessage? @relation(fields: [chatMessageId], references: [id], onDelete: SetNull)
+  files       File[]
+
+  @@index([ownerId], map: "canvases_owner_idx")
+  @@map("canvases")
+}
+
+model File {
+  id            String         @id @default(uuid()) @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+  deletedAt     DateTime?      @map("deleted_at")
+  canvasId      String         @map("canvas_id") @db.Uuid
+  type          FileType
+  sizeBytes     Int            @map("size_bytes")
+  minioBucket   String         @map("minio_bucket") @db.VarChar(63)
+  minioObject   String         @map("minio_object_name") @db.VarChar(255)
+  sha256        String         @db.Char(64)
+  clamavStatus  FileScanStatus @default(UNKNOWN) @map("clamav_status")
+
+  canvas Canvas @relation(fields: [canvasId], references: [id], onDelete: Cascade)
+
+  @@index([canvasId, type], map: "files_canvas_type_idx")
+  @@map("files")
+}
+
+model Tip {
+  id            String    @id @default(uuid()) @db.Uuid
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  deletedAt     DateTime? @map("deleted_at")
+  titleRu       String    @map("title_ru") @db.VarChar(255)
+  titleKz       String    @map("title_kz") @db.VarChar(255)
+  bodyRu        String    @map("body_ru") @db.Text
+  bodyKz        String    @map("body_kz") @db.Text
+  category      String?   @db.VarChar(64)
+  displayOrder  Int       @map("display_order") @default(0)
+
+  @@index([category], map: "tips_category_idx")
+  @@index([displayOrder], map: "tips_display_order_idx")
+  @@map("tips")
+}
+
+model Case {
+  id        String     @id @default(uuid()) @db.Uuid
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+  deletedAt DateTime?  @map("deleted_at")
+  title     String     @db.VarChar(255)
+  summary   String?    @db.Text
+  status    CaseStatus @default(NEW)
+  priority  Int        @default(3) @db.SmallInt
+  ownerId   String     @map("owner_id") @db.Uuid
+
+  owner User  @relation("UserCases", fields: [ownerId], references: [id])
+  tasks Task[]
+
+  @@index([ownerId], map: "cases_owner_idx")
+  @@index([status, priority], map: "cases_status_priority_idx")
+  @@map("cases")
+}
+
+model Task {
+  id         String     @id @default(uuid()) @db.Uuid
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+  deletedAt  DateTime?  @map("deleted_at")
+  caseId     String     @map("case_id") @db.Uuid
+  title      String     @db.VarChar(255)
+  assigneeId String     @map("assignee_id") @db.Uuid
+  dueDate    DateTime?  @map("due_date")
+  status     TaskStatus @default(OPEN)
+
+  case     Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  assignee User @relation("TaskAssignee", fields: [assigneeId], references: [id])
+
+  @@index([assigneeId], map: "tasks_assignee_idx")
+  @@index([dueDate], map: "tasks_due_date_idx")
+  @@map("tasks")
+}
+
+model AnalyticsSnapshot {
+  id                    String   @id @default(uuid()) @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+  deletedAt             DateTime? @map("deleted_at")
+  date                  DateTime @db.Date
+  globalTotalRequests   Int      @map("global_total_requests")
+  complaintsRate        Decimal  @map("complaints_rate") @db.Decimal(5, 4)
+  imConversationsCount  Int      @map("im_conversations_count")
+  imMessagesCount       Int      @map("im_messages_count")
+  messagesPerUser       Decimal  @map("messages_per_user") @db.Decimal(8, 2)
+
+  @@unique([date], map: "analytics_snapshots_date_key")
+  @@map("analytics_snapshots")
+}
+
+model AuditLog {
+  id         String    @id @default(uuid()) @db.Uuid
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  deletedAt  DateTime? @map("deleted_at")
+  actorId    String?   @map("actor_id") @db.Uuid
+  action     String    @db.VarChar(128)
+  entityType String?   @map("entity_type") @db.VarChar(64)
+  entityId   String?   @map("entity_id") @db.Uuid
+  data       Json      @map("data")
+  ip         String?   @db.Inet
+
+  actor User? @relation("UserAuditLogs", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([action, createdAt], map: "audit_logs_action_created_idx")
+  @@map("audit_logs")
 }

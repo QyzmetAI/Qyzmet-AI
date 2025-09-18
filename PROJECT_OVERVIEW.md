@@ -684,7 +684,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/im/*` (skeleton)
   * **Step Dependencies**: Step 9
 
-* [ ] Step 11: Cases/Tasks/Analytics/Audit/Files/Canvases/Templates
+* [x] Step 11: Cases/Tasks/Analytics/Audit/Files/Canvases/Templates
 
   * **Task**: Остальные сущности + append‑only audit триггер.
   * **Files**:
