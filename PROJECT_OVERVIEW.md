@@ -790,7 +790,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `web/lib/auth.ts`: helpers
   * **Step Dependencies**: Step 18
 
-* [ ] Step 20: Auth pages (web) + language persistence
+* [x] Step 20: Auth pages (web) + language persistence
 
   * **Task**: Р¤РѕСЂРјР° Р»РѕРіРёРЅР° (pwd/ECP/Aitu), РєР°РїС‡Р° РїР»РµР№СЃС…РѕР»РґРµСЂ, РѕС€РёР±РєРё RU/KZ, СЃРїРёСЃРѕРє СѓСЃС‚СЂРѕР№СЃС‚РІ.
   * **Files**:

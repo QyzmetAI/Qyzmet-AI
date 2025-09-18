@@ -12,6 +12,7 @@ export const ACCESS_TOKEN_COOKIE = "qyzmet_access_token";
 export const REFRESH_TOKEN_COOKIE = "qyzmet_refresh_token";
 export const LOGIN_PAGE_PATH = "/login";
 export const DEFAULT_AUTH_HOME_PATH = "/chats";
+export const DEFAULT_REFRESH_TOKEN_MAX_AGE_SECONDS = 30 * 24 * 60 * 60;
 
 type CookieReader = {
   get: (name: string) => { value?: string } | undefined;
@@ -44,6 +45,51 @@ type JwtPayload = {
   exp?: number;
 };
 
+const isSecureContext = () => typeof window !== "undefined" && window.location.protocol === "https:";
+
+const buildCookieString = (name: string, value: string, maxAge: number): string => {
+  const encoded = encodeURIComponent(value);
+  const parts = [
+    `${name}=${encoded}`,
+    "Path=/",
+    `Max-Age=${Math.max(0, Math.floor(maxAge))}`,
+    "SameSite=Strict",
+  ];
+
+  if (isSecureContext()) {
+    parts.push("Secure");
+  }
+
+  return parts.join("; ");
+};
+
+const writeCookie = (name: string, value: string, maxAge: number) => {
+  if (typeof document === "undefined") {
+    return;
+  }
+
+  document.cookie = buildCookieString(name, value, maxAge);
+};
+
+const clearCookie = (name: string) => {
+  if (typeof document === "undefined") {
+    return;
+  }
+
+  const parts = [
+    `${name}=`,
+    "Path=/",
+    "Max-Age=0",
+    "SameSite=Strict",
+  ];
+
+  if (isSecureContext()) {
+    parts.push("Secure");
+  }
+
+  document.cookie = parts.join("; ");
+};
+
 const base64UrlDecode = (input: string): string | null => {
   try {
     const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
@@ -61,6 +107,23 @@ const base64UrlDecode = (input: string): string | null => {
   } catch {
     return null;
   }
+};
+
+export const persistSessionCookies = (
+  accessToken: string,
+  expiresIn: number,
+  refreshToken?: string,
+  refreshMaxAgeSeconds: number = DEFAULT_REFRESH_TOKEN_MAX_AGE_SECONDS,
+) => {
+  writeCookie(ACCESS_TOKEN_COOKIE, accessToken, Math.max(1, expiresIn));
+  if (refreshToken) {
+    writeCookie(REFRESH_TOKEN_COOKIE, refreshToken, Math.max(1, refreshMaxAgeSeconds));
+  }
+};
+
+export const clearSessionCookies = () => {
+  clearCookie(ACCESS_TOKEN_COOKIE);
+  clearCookie(REFRESH_TOKEN_COOKIE);
 };
 
 export const decodeAccessToken = (token: string): AuthSession | null => {
