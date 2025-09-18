@@ -579,7 +579,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Infra & Deployment Bootstrap
 
-* [ ] Step 3: Docker Compose stack (dev/prod)
+* [x] Step 3: Docker Compose stack (dev/prod)
 
   * **Task**: Compose для Nginx(TLS), web(Next), api(Nest), model(FastAPI,GPU), postgres, redis, minio(+console), clamav, loki, prom, grafana. Prod профиль с ресурсо‑лимитами.
   * **Files**:
