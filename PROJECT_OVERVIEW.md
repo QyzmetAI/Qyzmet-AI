@@ -594,7 +594,7 @@ Canvas: Open→Edit→Export→links/history in Library.
   * **Step Dependencies**: Step 1
   * **User Instructions**: Создайте `infra/.env` (секреты), выдайте сертификаты в `infra/nginx/certs/` (self‑signed допустим для dev).
 
-* [ ] Step 4: Systemd units, logrotate, backups
+* [x] Step 4: Systemd units, logrotate, backups
 
   * **Task**: Сервисы для автозапуска Compose, ротация логов, cron/ timers для бэкапов PG/MinIO.
   * **Files**:
