@@ -832,7 +832,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `api/src/modules/templates/templates.controller.ts` (endpoint download)
   * **Step Dependencies**: Step 21
 
-* [ ] Step 24: Preview (dryвЂ‘run) in Canvas
+* [x] Step 24: Preview (dryвЂ‘run) in Canvas
 
   * **Task**: Р­РјСѓР»СЏС†РёСЏ РіРµРЅРµСЂР°С†РёРё РґР»СЏ РїСЂРµРґРїСЂРѕСЃРјРѕС‚СЂР° РІ Canvas Р±РµР· СЃРѕС…СЂР°РЅРµРЅРёСЏ.
   * **Files**:

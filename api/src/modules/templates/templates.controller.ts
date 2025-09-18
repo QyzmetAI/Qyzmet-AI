@@ -12,15 +12,16 @@ import {
   Req,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { TemplateStatus } from '@prisma/client';
+import { LanguageCode, TemplateStatus } from '@prisma/client';
 import { ArrayMaxSize, IsArray, IsEnum, IsOptional, IsString, MaxLength, MinLength, ValidateNested } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import type { FastifyRequest } from 'fastify';
 
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthenticatedUser } from '../auth/jwt.strategy';
 
 import { TemplatesService, TemplateSpecInput, TemplateSpecsInput, TemplateView } from './templates.service';
+import { TemplatePreviewService, TemplatePreviewPayload } from './preview.service';
 
 class TemplateSpecDto implements TemplateSpecInput {
   @IsString()
@@ -143,12 +144,22 @@ interface AuthenticatedRequest extends FastifyRequest {
   user: AuthenticatedUser;
 }
 
+class TemplatePreviewQueryDto {
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? (value as string).toUpperCase() : value))
+  @IsEnum(LanguageCode)
+  lang?: LanguageCode;
+}
+
 @ApiTags('templates')
 @ApiBearerAuth()
 @Roles('admin')
 @Controller({ path: 'templates', version: '1' })
 export class TemplatesController {
-  constructor(private readonly templatesService: TemplatesService) {}
+  constructor(
+    private readonly templatesService: TemplatesService,
+    private readonly previewService: TemplatePreviewService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Получить список шаблонов' })
@@ -160,6 +171,16 @@ export class TemplatesController {
   @ApiOperation({ summary: 'Получить шаблон по идентификатору' })
   async getById(@Param('id') id: string): Promise<TemplateView> {
     return this.templatesService.getTemplateById(id);
+  }
+
+  @Get(':id/preview')
+  @ApiOperation({ summary: 'Предпросмотр шаблона (dry-run для Canvas)' })
+  async preview(
+    @Param('id') id: string,
+    @Query() query: TemplatePreviewQueryDto,
+  ): Promise<TemplatePreviewPayload> {
+    const lang = query.lang ?? LanguageCode.RU;
+    return this.previewService.generatePreview(id, lang);
   }
 
   @Post()
