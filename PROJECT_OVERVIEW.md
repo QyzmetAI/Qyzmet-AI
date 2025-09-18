@@ -759,7 +759,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/auth/auth.controller.ts`
   * **Step Dependencies**: Step 8
 
-* [ ] Step 17: Simulated ECP/Aitu strategies
+* [x] Step 17: Simulated ECP/Aitu strategies
 
   * **Task**: Эндпоинты симуляции входа (ввод ФИО+ИИН, департамент опц.), валидация формата ИИН.
   * **Files**:

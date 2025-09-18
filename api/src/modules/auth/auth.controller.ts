@@ -21,7 +21,7 @@ interface LocalAuthRequest extends FastifyRequest {
   user: User;
 }
 
-class LocalLoginResponseDto {
+export class LocalLoginResponseDto {
   @ApiProperty({ example: true })
   success!: boolean;
 
