@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
-import { RolesGuard } from './common/guards/roles.guard';
+import { RbacGuard } from './common/guards/rbac.guard';
 import { LoggingInterceptor } from './common/interceptors/logging.interceptor';
 import { AppConfigModule } from './config/config.module';
 import { PrismaModule } from './db/prisma.service';
@@ -17,7 +17,7 @@ import { HealthController } from './health/health.controller';
   providers: [
     {
       provide: APP_GUARD,
-      useClass: RolesGuard,
+      useClass: RbacGuard,
     },
     {
       provide: APP_INTERCEPTOR,

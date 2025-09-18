@@ -4,6 +4,8 @@ import { ApiBearerAuth, ApiBody, ApiNoContentResponse, ApiOkResponse, ApiOperati
 import { IsString, MinLength } from 'class-validator';
 import type { FastifyRequest } from 'fastify';
 
+import { Public } from '../../common/decorators/public.decorator';
+
 import { LocalLoginResponseDto } from './auth.controller';
 import { AuthenticatedUser } from './jwt.strategy';
 import { RefreshRequestContext } from './refresh.strategy';
@@ -50,6 +52,7 @@ interface RefreshGuardRequest extends FastifyRequest {
 export class SessionsController {
   constructor(private readonly sessionsService: SessionsService) {}
 
+  @Public()
   @UseGuards(AuthGuard('jwt-refresh'))
   @Post('refresh')
   @HttpCode(HttpStatus.OK)

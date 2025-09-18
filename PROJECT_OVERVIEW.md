@@ -1,38 +1,38 @@
-QyzmetAI — Project Master (Codex SSoT)
+﻿QyzmetAI вЂ” Project Master (Codex SSoT)
 
 READ FIRST
 
-* This is the single source of truth for GPT‑5 Codex.
+* This is the single source of truth for GPTвЂ‘5 Codex.
 * You will paste the full Technical Specification and the Implementation Plan here.
-* After each successful step, Codex MUST tick the corresponding checkbox in this file by returning a patch (see “Structured Output → update\_plan\_patch”).
-* Hard limits: atomic change ≤ 20 files per step; short Russian comments only; no architecture rewrites or dependency bumps unless explicitly requested.
+* After each successful step, Codex MUST tick the corresponding checkbox in this file by returning a patch (see вЂњStructured Output в†’ update\_plan\_patchвЂќ).
+* Hard limits: atomic change в‰¤ 20 files per step; short Russian comments only; no architecture rewrites or dependency bumps unless explicitly requested.
 
 1. Project Snapshot (constant context)
 
-* Product: secure, single‑tenant, bilingual (RU/KZ) assistant for Kazakhstan gov employees.
-* Modules: Auth (password + simulated ECP/Aitu), AI Chat (+Mentor Mode), AITU‑like IM, Templates, Canvas (DOCX→PDF), Library, Analytics, Journal, Admin, Global Search.
+* Product: secure, singleвЂ‘tenant, bilingual (RU/KZ) assistant for Kazakhstan gov employees.
+* Modules: Auth (password + simulated ECP/Aitu), AI Chat (+Mentor Mode), AITUвЂ‘like IM, Templates, Canvas (DOCXв†’PDF), Library, Analytics, Journal, Admin, Global Search.
 * Stack: Web (Next.js/React/TS, Tailwind, HeadlessUI, Framer Motion), API (NestJS, REST + Socket.IO), Model sidecar (FastAPI, GPU), Stores (Postgres, Redis, MinIO), ClamAV, Nginx(TLS), Docker Compose on GCP VM (NVIDIA L4).
 * LLM contract (strict JSON shape, always):
   { "answer\_markdown": "string (Markdown)", "citations": \[ { "doc\_code": "string", "doc\_name": "string", "effective\_from": "string", "article\_num": "string", "article\_title": "string", "pages": \[number, number], "score": number } ] }
 * LLM markers allowed in answer\_markdown: \[SIGN], \[STAMP], \[ATTACH], \[PAGEBREAK], \[CIT\:n].
-* Non‑functional: PD compliance, TLS + at‑rest encryption, immutable audit, PII masking (IIN, email, phone, full name), RBAC, rate limits/quotas, OTEL/Prom/Loki, backend p95 overhead < 2s (excluding model).
+* NonвЂ‘functional: PD compliance, TLS + atвЂ‘rest encryption, immutable audit, PII masking (IIN, email, phone, full name), RBAC, rate limits/quotas, OTEL/Prom/Loki, backend p95 overhead < 2s (excluding model).
 
 2. Global Guardrails for Codex (apply to every step)
    Quality gates
 
 * Must pass locally: lint, typecheck, unit, e2e (smoke). No snapshot drift. Add minimal OTEL spans/metrics when touching new endpoints or WS handlers.
   Scope & safety
-* ≤ 20 files; keep changes strictly scoped to the step. Use short Russian comments. Enforce RBAC; validate/sanitize inputs (JSON schema, length), RU/KZ language checks; sanitize Markdown/HTML; mask PII in logs/analytics. No “Share” feature; deep links internal only.
+* в‰¤ 20 files; keep changes strictly scoped to the step. Use short Russian comments. Enforce RBAC; validate/sanitize inputs (JSON schema, length), RU/KZ language checks; sanitize Markdown/HTML; mask PII in logs/analytics. No вЂњShareвЂќ feature; deep links internal only.
   Diff & commit rules
-* Output unified diffs with repo‑relative paths (“--- a/path”, “+++ b/path”). Provide a single concise Russian commit message. Include migrations/tests only when required by the step. If the step would exceed the budget, stop and propose a split in notes.
+* Output unified diffs with repoвЂ‘relative paths (вЂњ--- a/pathвЂќ, вЂњ+++ b/pathвЂќ). Provide a single concise Russian commit message. Include migrations/tests only when required by the step. If the step would exceed the budget, stop and propose a split in notes.
 
 3. Structured Output (reference format expected from step prompts)
    Codex MUST respond with a single JSON object:
 
-* mini\_plan: 3–6 crisp bullets of what will be changed.
-* diffs: array of unified diffs (create/modify/delete) with repo‑relative paths.
+* mini\_plan: 3вЂ“6 crisp bullets of what will be changed.
+* diffs: array of unified diffs (create/modify/delete) with repoвЂ‘relative paths.
 * migrations: shell commands and/or brief SQL/Prisma snippets, only if needed.
-* commands: runnable checks (e.g., “pnpm -w lint”, “pnpm -w typecheck”, “pnpm -w test”, “pnpm -w build”).
+* commands: runnable checks (e.g., вЂњpnpm -w lintвЂќ, вЂњpnpm -w typecheckвЂќ, вЂњpnpm -w testвЂќ, вЂњpnpm -w buildвЂќ).
 * tests: where to add tests + key and edge cases.
 * commit\_message: short Russian message.
 * update\_plan\_patch: unified diff that ticks the finished step in this file (Section 6.3).
@@ -45,11 +45,11 @@ READ FIRST
 * Use the STEP\_PROMPT.md template and paste:
   a) the exact plan line for the step, and
   b) a concise excerpt of the Technical Spec relevant to the step.
-* Apply diffs → run commands. If red, feed build/test logs back and request a minimal fix patch. If green, apply update\_plan\_patch here to tick the checkbox.
+* Apply diffs в†’ run commands. If red, feed build/test logs back and request a minimal fix patch. If green, apply update\_plan\_patch here to tick the checkbox.
 
 5. Design & Accessibility (baseline)
 
-* Light theme only; minimalist, card‑based; large buttons, rounded corners, subtle shadows; AA contrast baseline; RU/KZ strings via i18n with a persistent toggle. Messaging UI: bubble layout; chips for template/AI‑answer deep links; micro‑interactions 0.15–0.25 s; tips carousel 4–6 s.
+* Light theme only; minimalist, cardвЂ‘based; large buttons, rounded corners, subtle shadows; AA contrast baseline; RU/KZ strings via i18n with a persistent toggle. Messaging UI: bubble layout; chips for template/AIвЂ‘answer deep links; microвЂ‘interactions 0.15вЂ“0.25 s; tips carousel 4вЂ“6 s.
 
 6. Paste Your Documents Below (Codex will reference and patch them)
 
@@ -59,7 +59,7 @@ READ FIRST
 
 ### Infrastructure & Deployment
 
-* [x] Single‑tenant per organization (isolated DB & object storage).
+* [x] SingleвЂ‘tenant per organization (isolated DB & object storage).
 * [x] Docker Compose stack: Nginx (TLS), NestJS API, PostgreSQL, Redis, MinIO, Python FastAPI sidecar (model), ClamAV.
 
   * [x] NVIDIA drivers + `nvidia-container-toolkit` for L4 GPU.
@@ -71,38 +71,38 @@ READ FIRST
 * [x] Username/password with policy + lockout.
 * [x] **Simulated** ECP and Aitu login (capture **full name + IIN**, optional department).
 * [x] Roles: **employee / supervisor / admin**; RBAC on routes/actions.
-* [x] JWT + refresh; device/session list; “log out everywhere”.
+* [x] JWT + refresh; device/session list; вЂњlog out everywhereвЂќ.
 
 ### Chat Workspace & Mentor Mode (LLM)
 
-* [x] Text‑only chat; RU/KZ toggle persists.
+* [x] TextвЂ‘only chat; RU/KZ toggle persists.
 * [x] Mentor Mode: guidance on structure, tone, citation hints.
-* [x] While the model works (\~1 min), show **admin‑curated tips** (RU/KZ) with smooth animations and stage indicators.
+* [x] While the model works (\~1вЂЇmin), show **adminвЂ‘curated tips** (RU/KZ) with smooth animations and stage indicators.
 * [x] Actions per message: **Open in Canvas**, Archive, **Report**, Delete.
 
-  * [x] **No “Share”** functionality (no internal/external links).
-* [x] **Limit:** max **10 user messages per chat**; on limit — block input and show modal **“Start a new chat”** (no context carryover).
+  * [x] **No вЂњShareвЂќ** functionality (no internal/external links).
+* [x] **Limit:** max **10 user messages per chat**; on limit вЂ” block input and show modal **вЂњStart a new chatвЂќ** (no context carryover).
 
-### **Internal Messaging (AITU‑like, in‑app)**
+### **Internal Messaging (AITUвЂ‘like, inвЂ‘app)**
 
 * [x] Purpose: simulate **AITU SUPERAPP** style communication **inside QyzmetAI** (no external integration).
-* [x] **Conversations:** 1‑to‑1 and group threads (participants list).
+* [x] **Conversations:** 1вЂ‘toвЂ‘1 and group threads (participants list).
 * [x] **Messages:** text only; emojis allowed; **no file uploads**.
 * [x] **Attachments (links only):**
 
-  * [x] **Template link** (opens Library → Template).
-  * [x] **AI answer link** (deep‑links to a specific AI message in Chat).
+  * [x] **Template link** (opens Library в†’ Template).
+  * [x] **AI answer link** (deepвЂ‘links to a specific AI message in Chat).
 * [x] **Deep linking:** messages can open `/#/library/templates/:id` or `/#/chats/:chatId?message=:messageId`.
 * [x] Read receipts (per user/message) and unread counters.
-* [x] In‑app notifications (badge + toast). No email/push.
+* [x] InвЂ‘app notifications (badge + toast). No email/push.
 * [x] Search across IM messages (PostgreSQL FTS RU/KZ).
 * [x] Privacy & controls:
 
   * [x] Private by default; only invited users see a conversation.
-  * [x] **Soft‑delete** for messages/conversations (admin can restore).
-  * [x] PII masking in logs/analytics (IIN, e‑mail, phone, **full name**).
-* [x] Delivery: WebSocket (NestJS Gateway) for near real‑time; fallback polling.
-* [x] Mobile: dedicated **“Сообщения”** tab in the bottom bar; desktop: left nav item **Messages**.
+  * [x] **SoftвЂ‘delete** for messages/conversations (admin can restore).
+  * [x] PII masking in logs/analytics (IIN, eвЂ‘mail, phone, **full name**).
+* [x] Delivery: WebSocket (NestJS Gateway) for near realвЂ‘time; fallback polling.
+* [x] Mobile: dedicated **вЂњРЎРѕРѕР±С‰РµРЅРёСЏвЂќ** tab in the bottom bar; desktop: left nav item **Messages**.
 
 ### LLM Contract & Orchestration
 
@@ -122,18 +122,18 @@ READ FIRST
     }]
   }
   ```
-* NestJS → Python FastAPI sidecar → model; HTTP with timeout, retry, circuit‑breaker.
-* Validators: JSON schema, RU/KZ language, min/max length, required sections (if template used), banned phrases; 1 auto **re‑prompt** if invalid JSON.
+* NestJS в†’ Python FastAPI sidecar в†’ model; HTTP with timeout, retry, circuitвЂ‘breaker.
+* Validators: JSON schema, RU/KZ language, min/max length, required sections (if template used), banned phrases; 1 auto **reвЂ‘prompt** if invalid JSON.
 * **Lightweight text markers** allowed in `answer_markdown`: `[SIGN]`, `[STAMP]`, `[ATTACH]`, `[PAGEBREAK]`, `[CIT:n]`.
-* Telemetry: latency, status, token estimates; per‑user quotas.
+* Telemetry: latency, status, token estimates; perвЂ‘user quotas.
 
-### Template System — **Template‑Driven Prompting**
+### Template System вЂ” **TemplateвЂ‘Driven Prompting**
 
 * Library of templates (RU/KZ pairs), status: Draft/Published/Archived; versioning.
-* **TemplateSpec (Markdown)** with YAML front‑matter (`tone`, `voice`, `audience`, `required_sections[]`, `closing_formula`, `signature_block`, `bullets_style`, `citations_required`, `max_length`, `banned_phrases[]`, `placeholders[]` like `{{full_name}}`).
-* “**Generate**” → opens chat with TemplateSpec injected into the prompt.
-* “**Download blank**” → DOCX with the style pack for manual fill.
-* **Preview (dry‑run)** before publish; render preview in Canvas.
+* **TemplateSpec (Markdown)** with YAML frontвЂ‘matter (`tone`, `voice`, `audience`, `required_sections[]`, `closing_formula`, `signature_block`, `bullets_style`, `citations_required`, `max_length`, `banned_phrases[]`, `placeholders[]` like `{{full_name}}`).
+* вЂњ**Generate**вЂќ в†’ opens chat with TemplateSpec injected into the prompt.
+* вЂњ**Download blank**вЂќ в†’ DOCX with the style pack for manual fill.
+* **Preview (dryвЂ‘run)** before publish; render preview in Canvas.
 * **Tone & language control**: System rules enforce official style and chosen RU/KZ; backend validates language/structure.
 * (Phase 2) Wizard for placeholder fill with validation.
 
@@ -145,19 +145,19 @@ READ FIRST
 
   * DOCX via `docx`/`docxtemplater` with style pack.
   * PDF via **LibreOffice headless** conversion of DOCX to ensure layout parity.
-  * Fonts: **Times New Roman 12 pt** (DOCX); **embed TNR** in PDF.
-  * File size limit **50 MB**; filenames: `YYYY‑MM‑DD_{department}_{doc‑type}_{case‑id}.docx|pdf` (no PII).
+  * Fonts: **Times New Roman 12вЂЇpt** (DOCX); **embed TNR** in PDF.
+  * File size limit **50вЂЇMB**; filenames: `YYYYвЂ‘MMвЂ‘DD_{department}_{docвЂ‘type}_{caseвЂ‘id}.docx|pdf` (no PII).
 
 ### Library (Templates & Drafts)
 
 * Central repository of templates & canvases; metadata: title, description, tags, language, owner, version, status.
-* Admin‑only template editing; users can use/clone.
+* AdminвЂ‘only template editing; users can use/clone.
 * Search & filters; actions: **Generate** (to chat) and **Download**.
 
 ### Analytics (Minimal)
 
-* Global **total requests**; **per‑employee** breakdown; time filters; PNG/CSV export.
-* **Complaints rate** from “Report” flags.
+* Global **total requests**; **perвЂ‘employee** breakdown; time filters; PNG/CSV export.
+* **Complaints rate** from вЂњReportвЂќ flags.
 * IM analytics: #conversations, #messages, messages/user (aggregated).
 
 ### Journal (Cases & Tasks)
@@ -165,7 +165,7 @@ READ FIRST
 * Left list; center case with summary & **manual priority**; right quick actions.
 * Statuses: **New / In Work / Waiting / Done**; reminders.
 * Tasks: title, assignee, due date.
-* **Soft‑delete** for cases/messages/canvases (admin restore; audit intact).
+* **SoftвЂ‘delete** for cases/messages/canvases (admin restore; audit intact).
 
 ### Admin Console
 
@@ -181,7 +181,7 @@ READ FIRST
 
 ### Files & Storage
 
-* MinIO (S3‑compatible) for DOCX/PDF; antivirus scanning.
+* MinIO (S3вЂ‘compatible) for DOCX/PDF; antivirus scanning.
 * **Indefinite retention**; legal holds; lifecycle (optional).
   *(IM stores text + links only; no binary uploads.)*
 
@@ -192,15 +192,15 @@ READ FIRST
 
 ### Security & Compliance
 
-* Compliance with **Kazakhstan PD**; **immutable audit** (append‑only).
-* Encryption: TLS in transit; at‑rest for DB & object store.
-* **PII masking** in logs/analytics: IIN, e‑mail, phone, **full name**.
+* Compliance with **Kazakhstan PD**; **immutable audit** (appendвЂ‘only).
+* Encryption: TLS in transit; atвЂ‘rest for DB & object store.
+* **PII masking** in logs/analytics: IIN, eвЂ‘mail, phone, **full name**.
 * Rate limiting & quotas for LLM and IM endpoints.
 
 ### Performance & Reliability
 
-* Backend p95 overhead < 2 s (excluding model time); graceful shutdown.
-* Health/readiness checks; WebSocket resilience (auto‑reconnect).
+* Backend p95 overhead < 2вЂЇs (excluding model time); graceful shutdown.
+* Health/readiness checks; WebSocket resilience (autoвЂ‘reconnect).
 
 ### Observability
 
@@ -214,55 +214,55 @@ READ FIRST
 
 ## Design Requests
 
-* **Light theme only**; modern minimalist; card‑based; large buttons; rounded corners; subtle shadows.
-* **Design System:** TailwindCSS + Headless UI + Framer Motion; custom \~24 icons (non‑stock).
-* **Responsive:** Desktop ≥1280 px; Tablet 768–1279 px; Mobile ≤767 px with bottom tab‑bar (**includes “Сообщения”**).
+* **Light theme only**; modern minimalist; cardвЂ‘based; large buttons; rounded corners; subtle shadows.
+* **Design System:** TailwindCSS + Headless UI + Framer Motion; custom \~24 icons (nonвЂ‘stock).
+* **Responsive:** Desktop в‰Ґ1280вЂЇpx; Tablet 768вЂ“1279вЂЇpx; Mobile в‰¤767вЂЇpx with bottom tabвЂ‘bar (**includes вЂњРЎРѕРѕР±С‰РµРЅРёСЏвЂќ**).
 * **Palette tokens** (accepted):
 
   * `brand.blue.600` #0F65D1; `brand.blue.500` #3B69EA; `brand.blue.200` #759DE2; `brand.blue.50` #ECEFF5
   * `accent.gold.600` #AB7F24; `accent.gold.200` #E4CCAF; `banner.beige` #F4DFC8
   * Neutrals: text #111827; secondary #6B7280; borders #E5E7EB; background #F9FAFB
-* **Typography:** UI — Roboto/Open Sans; Documents — **Times New Roman 12 pt** (embedded in PDF).
-* **Document style pack:** margins 2 cm; line height 1.15; first‑line indent 1.25 cm; styles: Normal, Heading 1–3, List Bullet, List Number, Table, Citation, Signature.
-* **Messaging UI:** bubble layout; chips for link‑attachments (Template / AI Answer); deep‑link previews; unread badges; keyboard shortcuts.
-* **Motion:** tips carousel (4–6 s fade/slide), micro‑interactions (0.15–0.25 s), smooth message arrival.
+* **Typography:** UI вЂ” Roboto/Open Sans; Documents вЂ” **Times New Roman 12вЂЇpt** (embedded in PDF).
+* **Document style pack:** margins 2вЂЇcm; line height 1.15; firstвЂ‘line indent 1.25вЂЇcm; styles: Normal, Heading 1вЂ“3, List Bullet, List Number, Table, Citation, Signature.
+* **Messaging UI:** bubble layout; chips for linkвЂ‘attachments (Template / AI Answer); deepвЂ‘link previews; unread badges; keyboard shortcuts.
+* **Motion:** tips carousel (4вЂ“6вЂЇs fade/slide), microвЂ‘interactions (0.15вЂ“0.25вЂЇs), smooth message arrival.
 
 ## Other Notes
 
 * **API (v1, concise):**
 
-  * `POST /api/llm/ask` → `{ chatId, templateId?, prompt, lang, mentorMode? }` → `{ messageId, answer_markdown, citations[] }`
-  * `POST /api/chats` · `GET /api/chats/:id/messages` · `POST /api/chats/:id/messages` (enforce **10 user messages**)
-  * `POST /api/canvas/export` → DOCX/PDF (≤ 50 MB)
+  * `POST /api/llm/ask` в†’ `{ chatId, templateId?, prompt, lang, mentorMode? }` в†’ `{ messageId, answer_markdown, citations[] }`
+  * `POST /api/chats` В· `GET /api/chats/:id/messages` В· `POST /api/chats/:id/messages` (enforce **10 user messages**)
+  * `POST /api/canvas/export` в†’ DOCX/PDF (в‰¤вЂЇ50вЂЇMB)
   * `GET /api/analytics/summary?from&to`
-  * `POST /api/templates` (CRUD, admin) · `POST /api/admin/tips` (CRUD)
-  * **IM (in‑app messaging):**
+  * `POST /api/templates` (CRUD, admin) В· `POST /api/admin/tips` (CRUD)
+  * **IM (inвЂ‘app messaging):**
 
-    * `GET /api/im/conversations` · `POST /api/im/conversations` (create 1‑1 / group)
-    * `GET /api/im/conversations/:id/messages` · `POST /api/im/conversations/:id/messages`
+    * `GET /api/im/conversations` В· `POST /api/im/conversations` (create 1вЂ‘1 / group)
+    * `GET /api/im/conversations/:id/messages` В· `POST /api/im/conversations/:id/messages`
       **Body:** `{ text, attachments?: [{ type: 'template'|'ai_message', templateId? , chatId?, messageId? }] }`
     * `POST /api/im/messages/:id/read`
-* **DB (high‑level):** Users, Roles, Departments, Chats, ChatMessages, Templates, TemplateSpecs, Tips, **IMConversations**, **IMMemberships**, **IMMessages**, **IMAttachments**, Canvases, Cases, Tasks, Citations, AuditLogs, Files, AnalyticsSnapshots.
+* **DB (highвЂ‘level):** Users, Roles, Departments, Chats, ChatMessages, Templates, TemplateSpecs, Tips, **IMConversations**, **IMMemberships**, **IMMessages**, **IMAttachments**, Canvases, Cases, Tasks, Citations, AuditLogs, Files, AnalyticsSnapshots.
 
 6.2) TECHNICAL SPECIFICATION
 
 1. Architecture/flows:
 
-* Topology: Nginx(TLS)↔web(Next.js)↔api(NestJS, REST+WS)↔model(FastAPI,GPU)↔PG/Redis/MinIO/ClamAV; OTEL/Prom/Loki.
-* Key flows: auth; chat→LLM→validators→store→actions; IM via WS with read receipts/unread; Canvas→DOCX→PDF(LO headless)→ClamAV→MinIO; templates→Generate/Preview/Download; journal; analytics.
+* Topology: Nginx(TLS)в†”web(Next.js)в†”api(NestJS, REST+WS)в†”model(FastAPI,GPU)в†”PG/Redis/MinIO/ClamAV; OTEL/Prom/Loki.
+* Key flows: auth; chatв†’LLMв†’validatorsв†’storeв†’actions; IM via WS with read receipts/unread; Canvasв†’DOCXв†’PDF(LO headless)в†’ClamAVв†’MinIO; templatesв†’Generate/Preview/Download; journal; analytics.
 * Single-tenant: separate DB+bucket per deployment.
 
 Risks/unknowns:
 
-* LLM endpoint/limits—define abstract contract and circuit breaker.
-* KZ FTS—no stemmer; hybrid simple+trgm.
-* LO and TNR—install fonts in image; licensing.
-* Simulated ECP/Aitu—confirm input UX.
-* Immutable audit—triggers to forbid update/delete.
+* LLM endpoint/limitsвЂ”define abstract contract and circuit breaker.
+* KZ FTSвЂ”no stemmer; hybrid simple+trgm.
+* LO and TNRвЂ”install fonts in image; licensing.
+* Simulated ECP/AituвЂ”confirm input UX.
+* Immutable auditвЂ”triggers to forbid update/delete.
 
 Edge cases:
 
-* 2× invalid JSON from LLM → 422; RU/KZ mismatch → 422; deep-link to deleted resource → guarded; WS reconnect → backoff; read-receipt races → UPSERT.
+* 2Г— invalid JSON from LLM в†’ 422; RU/KZ mismatch в†’ 422; deep-link to deleted resource в†’ guarded; WS reconnect в†’ backoff; read-receipt races в†’ UPSERT.
 
 2. Project structure:
 
@@ -288,7 +288,7 @@ Edge cases:
 
 5. Server actions/integrations:
 
-* Contracts Nest↔FastAPI; retry/circuit-breaker; exports/scans/upload; backups.
+* Contracts Nestв†”FastAPI; retry/circuit-breaker; exports/scans/upload; backups.
 
 6. Design/components:
 
@@ -296,7 +296,7 @@ Edge cases:
 
 7. AuthN/Z:
 
-* Password policy/lockout; role→permission matrix; refresh revocation.
+* Password policy/lockout; roleв†’permission matrix; refresh revocation.
 
 8. Data/state:
 
@@ -311,13 +311,13 @@ Edge cases:
 ## 1. System Overview
 
 * Purpose: secure single-tenant assistant for Kazakhstan gov employees: interpret appeals, draft official documents with citations, lightweight case journal, minimal analytics, internal IM (AITU-like), RU/KZ.
-* Flows: login→JWT; chat→LLM(JSON)→validate→store→Canvas/actions; IM WS (receipts/unread) with polling fallback; Canvas→DOCX→PDF→ClamAV→MinIO; Templates→Generate/Preview/Download; journal; analytics.
+* Flows: loginв†’JWT; chatв†’LLM(JSON)в†’validateв†’storeв†’Canvas/actions; IM WS (receipts/unread) with polling fallback; Canvasв†’DOCXв†’PDFв†’ClamAVв†’MinIO; Templatesв†’Generate/Preview/Download; journal; analytics.
 * Architecture: web(Next.js14, React18, Tailwind, HeadlessUI, Framer, i18next, Socket.IO client); api(NestJS10 REST+Socket.IO, Ajv, RBAC, OpenAPI, Redis rate limit, TypeORM/Prisma, MinIO SDK); model(FastAPI Py3.11, NVIDIA L4 GPU, strict JSON); stores: Postgres15, Redis7, MinIO(SSE), ClamAV; reverse proxy Nginx(TLS); observability: OTEL/Prom/Loki/Grafana.
 
 ## 2. Project Structure
 
 qyzmetai/
-web/ (app routes: /login,/chats,/messages,/library,/canvas,/journal,/admin,/analytics,/search; components; features; hooks; lib api-client/ws; styles; public icons≈24)
+web/ (app routes: /login,/chats,/messages,/library,/canvas,/journal,/admin,/analytics,/search; components; features; hooks; lib api-client/ws; styles; public iconsв‰€24)
 api/ (modules: auth, users, chats, im, templates, canvas, library, analytics, journal, admin, search, audit; common; config; infra; telemetry; OpenAPI)
 model/ (app.py /infer; validators; prompts; circuit\_breaker)
 infra/ (docker-compose; nginx; systemd; backups; scripts)
@@ -328,35 +328,35 @@ packages/ (types, ui, i18n, eslint-config)
 
 ### 3.1 Authentication/Authorization
 
-* Requirements: pwd policy (≥12, mixed classes), 10 failed→lockout 15m; simulated ECP/Aitu (capture full\_name+IIN, dept optional); JWT(15m)+Refresh(30d) with rotation; session/device list (UA, IP, lastUsed), logout-all; roles employee/supervisor/admin; RBAC on routes/actions; login rate limit 5/min/IP, captcha after 3.
+* Requirements: pwd policy (в‰Ґ12, mixed classes), 10 failedв†’lockout 15m; simulated ECP/Aitu (capture full\_name+IIN, dept optional); JWT(15m)+Refresh(30d) with rotation; session/device list (UA, IP, lastUsed), logout-all; roles employee/supervisor/admin; RBAC on routes/actions; login rate limit 5/min/IP, captcha after 3.
 * Impl: Nest Passport strategies local/ecp-sim/aitu-sim/jwt/jwt-refresh; Redis for refresh revocation; guards+\@Roles; throttling.
-* Errors: IIN format→400; concurrent refresh→first wins, others revoked; locked→423.
+* Errors: IIN formatв†’400; concurrent refreshв†’first wins, others revoked; lockedв†’423.
 
 ### 3.2 Chat & Mentor Mode
 
 * Requirements: max 10 user msgs/chat (UI block + modal New chat); LLM response strict JSON {answer\_markdown,citations\[]}; validators: JSON schema, RU/KZ detection, length, required sections from template, banned phrases; single auto re-prompt on invalid JSON; markers \[SIGN],\[STAMP],\[ATTACH],\[PAGEBREAK],\[CIT\:n]; telemetry(latency/status/token est.), quotas/limits; RU/KZ toggle persists; no Share action.
-* API: POST /api/llm/ask {chatId,templateId?,prompt,lang,mentorMode?} → {messageId,answer\_markdown,citations\[]}.
-* Logic: auth/limits/quotas; call model /infer; Ajv+language detector; on invalid—1 re-prompt, else 422; normalize citations; tips carousel while pending (Framer, 4–6s).
+* API: POST /api/llm/ask {chatId,templateId?,prompt,lang,mentorMode?} в†’ {messageId,answer\_markdown,citations\[]}.
+* Logic: auth/limits/quotas; call model /infer; Ajv+language detector; on invalidвЂ”1 re-prompt, else 422; normalize citations; tips carousel while pending (Framer, 4вЂ“6s).
 * Actions: Open in Canvas, Archive, Report(complaints), Delete(soft).
-* Errors: 2× invalid JSON→422; RU/KZ mismatch→422; incomplete citation→mark invalid but render.
+* Errors: 2Г— invalid JSONв†’422; RU/KZ mismatchв†’422; incomplete citationв†’mark invalid but render.
 
 ### 3.3 Internal Messaging (IM, AITU-like)
 
 * Requirements: private 1-1/group; text+emoji; no files; attachments: template|ai\_message (deep-link to Library/Chat); per-message read receipts; unread counters; in-app notifications (badge+toast); RU/KZ FTS; soft-delete; PII masking.
-* Impl: Socket.IO /im with JWT handshake; events im\:send→persist→im\:message; im\:read→UPSERT→im\:read-receipt; im\:typing (debounced); REST for CRUD; polling fallback since=...; idempotency via client\_msg\_id; validate attachments (exist/access); no external URLs.
-* Errors: no access to attached resource→403; conversation soft-deleted→410; reconnect queues, retries.
+* Impl: Socket.IO /im with JWT handshake; events im\:sendв†’persistв†’im\:message; im\:readв†’UPSERTв†’im\:read-receipt; im\:typing (debounced); REST for CRUD; polling fallback since=...; idempotency via client\_msg\_id; validate attachments (exist/access); no external URLs.
+* Errors: no access to attached resourceв†’403; conversation soft-deletedв†’410; reconnect queues, retries.
 
 ### 3.4 Template System
 
-* Requirements: Markdown+YAML front-matter (tone,voice,audience,required\_sections\[],closing\_formula,signature\_block,bullets\_style,citations\_required,max\_length,banned\_phrases\[],placeholders\[]), statuses Draft/Published/Archived, versions, RU/KZ pairs, Preview(dry-run) in Canvas, Generate→chat, Download blank DOCX with style pack.
+* Requirements: Markdown+YAML front-matter (tone,voice,audience,required\_sections\[],closing\_formula,signature\_block,bullets\_style,citations\_required,max\_length,banned\_phrases\[],placeholders\[]), statuses Draft/Published/Archived, versions, RU/KZ pairs, Preview(dry-run) in Canvas, Generateв†’chat, Download blank DOCX with style pack.
 * Impl: admin CRUD; front-matter parsing; versioning; Library with filters/search.
-* Errors: publish without RU/KZ pair→409; unknown placeholder→warning in preview.
+* Errors: publish without RU/KZ pairв†’409; unknown placeholderв†’warning in preview.
 
 ### 3.5 Canvas & Export
 
-* Requirements: TipTap/ProseMirror, edit AI text only; DOCX via docx/docxtemplater + style pack (Normal, H1–H3, Bullet, Number, Table, Citation, Signature); PDF via LibreOffice headless; Times New Roman 12pt, margins 2cm, line-height 1.15, first-line indent 1.25cm; embed TNR in PDF; 50MB limit; filename YYYY-MM-DD\_{department}*{doc-type}*{case-id}.docx|pdf; markers→styles/page breaks; antivirus.
-* Impl: POST /api/canvas/export: sanitize→DOCX→soffice→clamdscan→MinIO(SSE)→signed URL. Install TNR in LO image.
-* Errors: >50MB→413; conversion fail→500 with log.
+* Requirements: TipTap/ProseMirror, edit AI text only; DOCX via docx/docxtemplater + style pack (Normal, H1вЂ“H3, Bullet, Number, Table, Citation, Signature); PDF via LibreOffice headless; Times New Roman 12pt, margins 2cm, line-height 1.15, first-line indent 1.25cm; embed TNR in PDF; 50MB limit; filename YYYY-MM-DD\_{department}*{doc-type}*{case-id}.docx|pdf; markersв†’styles/page breaks; antivirus.
+* Impl: POST /api/canvas/export: sanitizeв†’DOCXв†’sofficeв†’clamdscanв†’MinIO(SSE)в†’signed URL. Install TNR in LO image.
+* Errors: >50MBв†’413; conversion failв†’500 with log.
 
 ### 3.6 Library
 
@@ -445,9 +445,9 @@ Circuit breaker(api): open after 5 fails, half-open 30s.
 Validation: Ajv JSON-schema; language (CLD3/lingua); banned phrases/length.
 
 Export/Files:
-DOCX: map Markdown+markers→styles (docx/docxtemplater).
+DOCX: map Markdown+markersв†’styles (docx/docxtemplater).
 PDF: soffice --headless --convert-to pdf\:writer\_pdf\_Export --outdir /tmp /tmp/file.docx
-AV: clamdscan --fdpass /tmp/file.pdf → infected→422.
+AV: clamdscan --fdpass /tmp/file.pdf в†’ infectedв†’422.
 MinIO: putObject SSE; signed URL.
 
 Backups:
@@ -457,24 +457,24 @@ MinIO: mc mirror --overwrite --remove s3/bucket /backups/minio/bucket-\$(date +%
 Rate limits/quotas (Redis):
 /api/llm/ask: 10/min/user; daily quota per user.
 /api/im/\*: 60/min/user.
-Exceeded→429 + retry\_after.
+Exceededв†’429 + retry\_after.
 
 PII masking in logs:
-IIN \b\d{12}\b→\*\*\*\*\*\*\*\*\*\*\*\*; Email regex→partial mask; Phone +?\d{10,15}→mask; Full name (Cyrillic) heuristic→initials.
+IIN \b\d{12}\bв†’\*\*\*\*\*\*\*\*\*\*\*\*; Email regexв†’partial mask; Phone +?\d{10,15}в†’mask; Full name (Cyrillic) heuristicв†’initials.
 
 ## 6. Design System
 
 ### 6.1 Style
 
 Palette: brand.blue.600 #0F65D1; .500 #3B69EA; .200 #759DE2; .50 #ECEFF5; accent.gold.600 #AB7F24; .200 #E4CCAF; banner.beige #F4DFC8; neutrals: #111827/#6B7280/#E5E7EB/#F9FAFB.
-Typography: UI—Roboto/Open Sans; Documents—Times New Roman 12pt.
+Typography: UIвЂ”Roboto/Open Sans; DocumentsвЂ”Times New Roman 12pt.
 Patterns: minimalist, cards, rounded, shadow-sm/md, AA contrast; 4px grid; paddings 24/16/12.
 
 ### 6.2 Components
 
 Button {variant, size, icon?}; Input {label,error,prefixIcon?,suffixAction?}; Select; Tabs; Toast; Modal; Badge; Chip; MessageBubble {mine,text,attachments?,read?,time}; AttachmentChip {type,label,onOpen}; TipCarousel {items,intervalMs,stage}; UnreadBadge {count}; DeepLinkPreview {kind,id}; DataTable; Pagination; FilterBar.
 Navigation: desktop left nav (Messages, Chats, Library, Journal, Analytics, Admin); mobile bottom tab Messages.
-Animations: carousel 4–6s; micro 0.15–0.25s; smooth delivery.
+Animations: carousel 4вЂ“6s; micro 0.15вЂ“0.25s; smooth delivery.
 
 ## 7. Component Architecture
 
@@ -488,37 +488,37 @@ type AnalyticsProps={from\:string;to\:string}
 ### 7.2 Client Components
 
 State: TanStack Query (server state), Zustand (UI/WS), optimistic IM send.
-Handlers: chat send→/api/llm/ask(+tips); IM send ws.emit('im\:send',{client\_msg\_id,...})→optimistic insert→ack; read→ws.emit('im\:read',id).
+Handlers: chat sendв†’/api/llm/ask(+tips); IM send ws.emit('im\:send',{client\_msg\_id,...})в†’optimistic insertв†’ack; readв†’ws.emit('im\:read',id).
 Props:
 type ChatComposerProps={chatId\:string;lang:'ru'|'kz';onBlockedByLimit:()=>void;mentorMode?\:boolean}
 type IMThreadProps={conversationId\:string;currentUserId\:string}
 
 ## 8. Authentication & Authorization
 
-Protected routes: /chats,/messages,/library,/canvas,/journal,/analytics,/admin. Permissions: employee—own entities; supervisor—plus dept analytics/cases; admin—all + management.
+Protected routes: /chats,/messages,/library,/canvas,/journal,/analytics,/admin. Permissions: employeeвЂ”own entities; supervisorвЂ”plus dept analytics/cases; adminвЂ”all + management.
 Sessions: short access, rotating refresh; Redis revocation; logout-all deletes all sessions.
 
 ## 9. Data Flow
 
 REST+WS; response shape {data,error?,meta?}. Language stored in users.lang\_pref and mirrored in localStorage for UI.
 Cache/invalidation: namespaced Query keys; IM offline queue in IndexedDB (text+metadata).
-Deep links: /#/library/templates/\:id and /#/chats/\:chatId?message=\:messageId → hash parsed in Next.
+Deep links: /#/library/templates/\:id and /#/chats/\:chatId?message=\:messageId в†’ hash parsed in Next.
 
 ## 10. Testing
 
 Unit(Jest): auth(lockout/rotation), chat validators, IM(attachments/receipts).
 Integration(Nest E2E): /api/llm/ask (valid/invalid/re-prompt/limit), export with LO smoke.
 Frontend(Playwright): login, RU/KZ persistence, 10-limit, IM realtime, deep-link.
-Contract: OpenAPI snapshots; Pact api↔model schema.
+Contract: OpenAPI snapshots; Pact apiв†”model schema.
 Load(k6): IM 1k concurrent; chat p95<2s (excluding model); WS reconnect.
 Security: ZAP baseline; CORS; Markdown sanitization; fuzz banned phrases.
 Observability: OTEL spans on key endpoints; metrics increase.
 
 ## Appendix A: API v1 (compact)
 
-LLM: POST /api/llm/ask {chatId,templateId?,prompt,lang,mentorMode?} → {messageId,answer\_markdown,citations\[]}; errors: 400 CHAT\_MSG\_LIMIT\_REACHED; 422 LLM\_INVALID\_RESPONSE|LANGUAGE\_MISMATCH; 429 QUOTA\_EXCEEDED.
-Chats: POST /api/chats → {id,lang}; GET /api/chats/\:id/messages; POST /api/chats/\:id/messages (limit).
-Canvas: POST /api/canvas/export → file/URL/meta; 413 on >50MB.
+LLM: POST /api/llm/ask {chatId,templateId?,prompt,lang,mentorMode?} в†’ {messageId,answer\_markdown,citations\[]}; errors: 400 CHAT\_MSG\_LIMIT\_REACHED; 422 LLM\_INVALID\_RESPONSE|LANGUAGE\_MISMATCH; 429 QUOTA\_EXCEEDED.
+Chats: POST /api/chats в†’ {id,lang}; GET /api/chats/\:id/messages; POST /api/chats/\:id/messages (limit).
+Canvas: POST /api/canvas/export в†’ file/URL/meta; 413 on >50MB.
 Analytics: GET /api/analytics/summary?from\&to.
 Templates: POST /api/templates (CRUD, admin); POST /api/admin/tips (CRUD).
 IM: GET /api/im/conversations; POST /api/im/conversations; GET /api/im/conversations/\:id/messages; POST /api/im/conversations/\:id/messages {text,attachments?}; POST /api/im/messages/\:id/read.
@@ -528,12 +528,12 @@ Admin: CRUD users/roles/departments; audit; masks; IM controls.
 
 LLM JSON Schema (draft-07, mini):
 {"\$schema":"[http://json-schema.org/draft-07/schema#","type":"object","required":\["answer\_markdown","citations"\],"additionalProperties"\:false,"properties":{"answer\_markdown":{"type":"string","minLength":1,"maxLength":40000},"citations":{"type":"array","items":{"type":"object","required":\["doc\_code","doc\_name"\],"additionalProperties"\:false,"properties":{"doc\_code":{"type":"string","maxLength":128},"doc\_name":{"type":"string","maxLength":512},"effective\_from":{"type":"string"},"article\_num":{"type":"string"},"article\_title":{"type":"string"},"pages":{"type":"array","items":{"type":"integer","minimum":0},"minItems":0,"maxItems":2},"score":{"type":"number","minimum":0}}}}}}](http://json-schema.org/draft-07/schema#%22,%22type%22:%22object%22,%22required%22:[%22answer_markdown%22,%22citations%22],%22additionalProperties%22:false,%22properties%22:{%22answer_markdown%22:{%22type%22:%22string%22,%22minLength%22:1,%22maxLength%22:40000},%22citations%22:{%22type%22:%22array%22,%22items%22:{%22type%22:%22object%22,%22required%22:[%22doc_code%22,%22doc_name%22],%22additionalProperties%22:false,%22properties%22:{%22doc_code%22:{%22type%22:%22string%22,%22maxLength%22:128},%22doc_name%22:{%22type%22:%22string%22,%22maxLength%22:512},%22effective_from%22:{%22type%22:%22string%22},%22article_num%22:{%22type%22:%22string%22},%22article_title%22:{%22type%22:%22string%22},%22pages%22:{%22type%22:%22array%22,%22items%22:{%22type%22:%22integer%22,%22minimum%22:0},%22minItems%22:0,%22maxItems%22:2},%22score%22:{%22type%22:%22number%22,%22minimum%22:0}}}}}})
-Language detection: RU score≥0.8; KZ score≥0.7 + Cyrillic coverage; fallback bigrams.
+Language detection: RU scoreв‰Ґ0.8; KZ scoreв‰Ґ0.7 + Cyrillic coverage; fallback bigrams.
 Banned phrases: configurable list, case-insensitive; allow-list for legal formulas.
 
 ## Appendix C: Security & Compliance
 
-TLS (Nginx, HSTS 6m); at-rest: GCE disk enc; MinIO SSE-S3; optional pgcrypto for IIN/email/phone/full\_name. JSON logs→Loki, PII masking. Append-only audit. Limits/quotas as above. WS: heartbeats, auto-reconnect, backoff. Graceful shutdown: SIGTERM drains HTTP/WS. Compliant with Kazakhstan PD.
+TLS (Nginx, HSTS 6m); at-rest: GCE disk enc; MinIO SSE-S3; optional pgcrypto for IIN/email/phone/full\_name. JSON logsв†’Loki, PII masking. Append-only audit. Limits/quotas as above. WS: heartbeats, auto-reconnect, backoff. Graceful shutdown: SIGTERM drains HTTP/WS. Compliant with Kazakhstan PD.
 
 ## Appendix D: Deployment & DevOps
 
@@ -542,9 +542,9 @@ Systemd: qyzmetai.service (docker compose up -d, Restart=always). Log rotation; 
 
 ## Appendix E: UX Flows
 
-Chat: Send→stages Queue/Validating/Generating/Formatting + carousel; render markdown+citations; on limit—modal New chat.
-IM: join room; send→optimistic→ack delivered; read→✓; chip preview deep-link.
-Canvas: Open→Edit→Export→links/history in Library.
+Chat: Sendв†’stages Queue/Validating/Generating/Formatting + carousel; render markdown+citations; on limitвЂ”modal New chat.
+IM: join room; sendв†’optimisticв†’ack delivered; readв†’вњ“; chip preview deep-link.
+Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 
 6.3) IMPLEMENTATION PLAN
 
@@ -557,95 +557,95 @@ Canvas: Open→Edit→Export→links/history in Library.
 
     * `package.json`: pnpm workspaces
     * `pnpm-workspace.yaml`: workspace globs
-    * `tsconfig.base.json`: базовые настройки TS
-    * `.editorconfig`: базовая конфигурация
-    * `.gitignore`: игнор стандартных артефактов
-    * `.gitattributes`: нормализация окончаний строк
-    * `packages/eslint-config/index.js`: общая конфигурация ESLint (RU комменты)
-    * `.prettierrc`: стиль кода
-    * `README.md`: обзор, запуск
-  * **Step Dependencies**: —
-  * **User Instructions**: Установите `pnpm` ≥8.
+    * `tsconfig.base.json`: Р±Р°Р·РѕРІС‹Рµ РЅР°СЃС‚СЂРѕР№РєРё TS
+    * `.editorconfig`: Р±Р°Р·РѕРІР°СЏ РєРѕРЅС„РёРіСѓСЂР°С†РёСЏ
+    * `.gitignore`: РёРіРЅРѕСЂ СЃС‚Р°РЅРґР°СЂС‚РЅС‹С… Р°СЂС‚РµС„Р°РєС‚РѕРІ
+    * `.gitattributes`: РЅРѕСЂРјР°Р»РёР·Р°С†РёСЏ РѕРєРѕРЅС‡Р°РЅРёР№ СЃС‚СЂРѕРє
+    * `packages/eslint-config/index.js`: РѕР±С‰Р°СЏ РєРѕРЅС„РёРіСѓСЂР°С†РёСЏ ESLint (RU РєРѕРјРјРµРЅС‚С‹)
+    * `.prettierrc`: СЃС‚РёР»СЊ РєРѕРґР°
+    * `README.md`: РѕР±Р·РѕСЂ, Р·Р°РїСѓСЃРє
+  * **Step Dependencies**: вЂ”
+  * **User Instructions**: РЈСЃС‚Р°РЅРѕРІРёС‚Рµ `pnpm` в‰Ґ8.
 
 * [x] Step 2: CI skeleton (GitHub Actions)
 
-  * **Task**: Добавить пайплайн: install → build → lint → typecheck → test (placeholders).
+  * **Task**: Р”РѕР±Р°РІРёС‚СЊ РїР°Р№РїР»Р°Р№РЅ: install в†’ build в†’ lint в†’ typecheck в†’ test (placeholders).
   * **Files**:
 
     * `.github/workflows/ci.yml`: job matrix (web/api/model)
-    * `.nvmrc`: версия Node LTS
+    * `.nvmrc`: РІРµСЂСЃРёСЏ Node LTS
   * **Step Dependencies**: Step 1
-  * **User Instructions**: Подключите репозиторий к GitHub.
+  * **User Instructions**: РџРѕРґРєР»СЋС‡РёС‚Рµ СЂРµРїРѕР·РёС‚РѕСЂРёР№ Рє GitHub.
 
 ## Infra & Deployment Bootstrap
 
 * [x] Step 3: Docker Compose stack (dev/prod)
 
-  * **Task**: Compose для Nginx(TLS), web(Next), api(Nest), model(FastAPI,GPU), postgres, redis, minio(+console), clamav, loki, prom, grafana. Prod профиль с ресурсо‑лимитами.
+  * **Task**: Compose РґР»СЏ Nginx(TLS), web(Next), api(Nest), model(FastAPI,GPU), postgres, redis, minio(+console), clamav, loki, prom, grafana. Prod РїСЂРѕС„РёР»СЊ СЃ СЂРµСЃСѓСЂСЃРѕвЂ‘Р»РёРјРёС‚Р°РјРё.
   * **Files**:
 
-    * `infra/docker-compose.yml`: сервисы, сети, env
-    * `infra/.env.example`: образец переменных
+    * `infra/docker-compose.yml`: СЃРµСЂРІРёСЃС‹, СЃРµС‚Рё, env
+    * `infra/.env.example`: РѕР±СЂР°Р·РµС† РїРµСЂРµРјРµРЅРЅС‹С…
     * `infra/nginx/nginx.conf`: reverse proxy + HSTS
-    * `infra/minio/mc-bootstrap.sh`: инициализация бакета
-    * `infra/prometheus/prometheus.yml`: базовые метрики
-    * `infra/grafana/provisioning/*.yaml`: дашборды плейсхолдер
-    * `infra/loki/config.yml`: сбор логов
+    * `infra/minio/mc-bootstrap.sh`: РёРЅРёС†РёР°Р»РёР·Р°С†РёСЏ Р±Р°РєРµС‚Р°
+    * `infra/prometheus/prometheus.yml`: Р±Р°Р·РѕРІС‹Рµ РјРµС‚СЂРёРєРё
+    * `infra/grafana/provisioning/*.yaml`: РґР°С€Р±РѕСЂРґС‹ РїР»РµР№СЃС…РѕР»РґРµСЂ
+    * `infra/loki/config.yml`: СЃР±РѕСЂ Р»РѕРіРѕРІ
   * **Step Dependencies**: Step 1
-  * **User Instructions**: Создайте `infra/.env` (секреты), выдайте сертификаты в `infra/nginx/certs/` (self‑signed допустим для dev).
+  * **User Instructions**: РЎРѕР·РґР°Р№С‚Рµ `infra/.env` (СЃРµРєСЂРµС‚С‹), РІС‹РґР°Р№С‚Рµ СЃРµСЂС‚РёС„РёРєР°С‚С‹ РІ `infra/nginx/certs/` (selfвЂ‘signed РґРѕРїСѓСЃС‚РёРј РґР»СЏ dev).
 
 * [x] Step 4: Systemd units, logrotate, backups
 
-  * **Task**: Сервисы для автозапуска Compose, ротация логов, cron/ timers для бэкапов PG/MinIO.
+  * **Task**: РЎРµСЂРІРёСЃС‹ РґР»СЏ Р°РІС‚РѕР·Р°РїСѓСЃРєР° Compose, СЂРѕС‚Р°С†РёСЏ Р»РѕРіРѕРІ, cron/ timers РґР»СЏ Р±СЌРєР°РїРѕРІ PG/MinIO.
   * **Files**:
 
     * `infra/systemd/qyzmetai.service`: `docker compose up -d`
-    * `infra/systemd/qyzmetai-logs.conf`: logrotate конфиг
+    * `infra/systemd/qyzmetai-logs.conf`: logrotate РєРѕРЅС„РёРі
     * `infra/backup/pg_backup.sh`: `pg_dump -Fc`
     * `infra/backup/minio_mirror.sh`: `mc mirror`
-    * `infra/backup/README.md`: восстановление
+    * `infra/backup/README.md`: РІРѕСЃСЃС‚Р°РЅРѕРІР»РµРЅРёРµ
   * **Step Dependencies**: Step 3
-  * **User Instructions**: Скопируйте unit‑файлы в `/etc/systemd/system`, `systemctl enable --now qyzmetai`.
+  * **User Instructions**: РЎРєРѕРїРёСЂСѓР№С‚Рµ unitвЂ‘С„Р°Р№Р»С‹ РІ `/etc/systemd/system`, `systemctl enable --now qyzmetai`.
 
 * [x] Step 5: GPU & LO & Fonts images
 
-  * **Task**: Dockerfiles для `model` (CUDA + `nvidia-container-toolkit` runtime), образ для export с LibreOffice headless и TNR.
+  * **Task**: Dockerfiles РґР»СЏ `model` (CUDA + `nvidia-container-toolkit` runtime), РѕР±СЂР°Р· РґР»СЏ export СЃ LibreOffice headless Рё TNR.
   * **Files**:
 
-    * `model/Dockerfile`: базовый CUDA/UVicorn
+    * `model/Dockerfile`: Р±Р°Р·РѕРІС‹Р№ CUDA/UVicorn
     * `api/Dockerfile`: Nest + node-alpine
-    * `infra/export/Dockerfile`: LO + шрифты TNR
-    * `infra/export/install-fonts.sh`: установка TNR (лицензия замечание)
+    * `infra/export/Dockerfile`: LO + С€СЂРёС„С‚С‹ TNR
+    * `infra/export/install-fonts.sh`: СѓСЃС‚Р°РЅРѕРІРєР° TNR (Р»РёС†РµРЅР·РёСЏ Р·Р°РјРµС‡Р°РЅРёРµ)
   * **Step Dependencies**: Step 3
-  * **User Instructions**: На VM установить NVIDIA драйверы и `nvidia-container-toolkit`. Проверьте `docker run --gpus all nvidia/cuda:... nvidia-smi`.
+  * **User Instructions**: РќР° VM СѓСЃС‚Р°РЅРѕРІРёС‚СЊ NVIDIA РґСЂР°Р№РІРµСЂС‹ Рё `nvidia-container-toolkit`. РџСЂРѕРІРµСЂСЊС‚Рµ `docker run --gpus all nvidia/cuda:... nvidia-smi`.
 
 ## Backend Foundation (NestJS)
 
 * [x] Step 6: NestJS bootstrap + config
 
-  * **Task**: Инициализировать `api` (NestJS, Fastify), конфиг, валидация, OpenAPI, health endpoints.
+  * **Task**: РРЅРёС†РёР°Р»РёР·РёСЂРѕРІР°С‚СЊ `api` (NestJS, Fastify), РєРѕРЅС„РёРі, РІР°Р»РёРґР°С†РёСЏ, OpenAPI, health endpoints.
   * **Files**:
 
     * `api/src/main.ts`: bootstrap Fastify, CORS, helmet
-    * `api/src/app.module.ts`: импорт модулей
-    * `api/src/config/config.module.ts`: конфиг из env
-    * `api/src/common/filters/http-exception.filter.ts`: RU/KZ сообщения
+    * `api/src/app.module.ts`: РёРјРїРѕСЂС‚ РјРѕРґСѓР»РµР№
+    * `api/src/config/config.module.ts`: РєРѕРЅС„РёРі РёР· env
+    * `api/src/common/filters/http-exception.filter.ts`: RU/KZ СЃРѕРѕР±С‰РµРЅРёСЏ
     * `api/src/health/health.controller.ts`: liveness/readiness
     * `api/src/common/interceptors/logging.interceptor.ts`
     * `api/src/common/guards/roles.guard.ts`
     * `api/src/common/decorators/roles.decorator.ts`
     * `api/src/common/constants.ts`
   * **Step Dependencies**: Step 1
-  * **User Instructions**: Настройте `API_PORT`, CORS домены.
+  * **User Instructions**: РќР°СЃС‚СЂРѕР№С‚Рµ `API_PORT`, CORS РґРѕРјРµРЅС‹.
 
 * [x] Step 7: ORM & DB connection (PG15)
 
-  * **Task**: Подключить TypeORM/Prisma (выбрать один; план — Prisma). Настроить миграции.
+  * **Task**: РџРѕРґРєР»СЋС‡РёС‚СЊ TypeORM/Prisma (РІС‹Р±СЂР°С‚СЊ РѕРґРёРЅ; РїР»Р°РЅ вЂ” Prisma). РќР°СЃС‚СЂРѕРёС‚СЊ РјРёРіСЂР°С†РёРё.
   * **Files**:
 
-    * `api/prisma/schema.prisma`: базовые модели (пустые)
+    * `api/prisma/schema.prisma`: Р±Р°Р·РѕРІС‹Рµ РјРѕРґРµР»Рё (РїСѓСЃС‚С‹Рµ)
     * `api/src/db/prisma.service.ts`
-    * `api/src/db/README.md`: команды миграций
+    * `api/src/db/README.md`: РєРѕРјР°РЅРґС‹ РјРёРіСЂР°С†РёР№
   * **Step Dependencies**: Step 6
   * **User Instructions**: `pnpm prisma migrate dev` (dev), `prisma migrate deploy` (prod).
 
@@ -653,55 +653,55 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [x] Step 8: Core entities batch 1 (users/sessions/departments)
 
-  * **Task**: Смоделировать таблицы Users, Sessions, Departments c индексами.
+  * **Task**: РЎРјРѕРґРµР»РёСЂРѕРІР°С‚СЊ С‚Р°Р±Р»РёС†С‹ Users, Sessions, Departments c РёРЅРґРµРєСЃР°РјРё.
   * **Files**:
 
-    * `api/prisma/schema.prisma`: модели users, sessions, departments
+    * `api/prisma/schema.prisma`: РјРѕРґРµР»Рё users, sessions, departments
     * `api/src/modules/users/users.service.ts`
     * `api/src/modules/users/users.module.ts`
     * `api/src/modules/users/users.repository.ts`
   * **Step Dependencies**: Step 7
-  * **User Instructions**: Выполнить миграции.
+  * **User Instructions**: Р’С‹РїРѕР»РЅРёС‚СЊ РјРёРіСЂР°С†РёРё.
 
 * [x] Step 9: Core entities batch 2 (chats/chat\_messages/citations)
 
-  * **Task**: Таблицы чат‑сущностей, триггер лимита 10 user‑сообщений.
+  * **Task**: РўР°Р±Р»РёС†С‹ С‡Р°С‚вЂ‘СЃСѓС‰РЅРѕСЃС‚РµР№, С‚СЂРёРіРіРµСЂ Р»РёРјРёС‚Р° 10 userвЂ‘СЃРѕРѕР±С‰РµРЅРёР№.
   * **Files**:
 
     * `api/prisma/schema.prisma`: chats, chat\_messages, citations
-    * `api/prisma/migrations/*/triggers.sql`: триггер `CHAT_MSG_LIMIT_REACHED`
+    * `api/prisma/migrations/*/triggers.sql`: С‚СЂРёРіРіРµСЂ `CHAT_MSG_LIMIT_REACHED`
     * `api/src/modules/chats/*` (module/service/repo)
   * **Step Dependencies**: Step 8
-  * **User Instructions**: Запустите миграции; проверьте триггеры включены.
+  * **User Instructions**: Р—Р°РїСѓСЃС‚РёС‚Рµ РјРёРіСЂР°С†РёРё; РїСЂРѕРІРµСЂСЊС‚Рµ С‚СЂРёРіРіРµСЂС‹ РІРєР»СЋС‡РµРЅС‹.
 
 * [ ] Step 10: IM entities (conversations/members/messages/attachments/receipts)
 
-  * **Task**: Модели IM с soft‑delete, FTS поля (simple+russian) и trgm.
+  * **Task**: РњРѕРґРµР»Рё IM СЃ softвЂ‘delete, FTS РїРѕР»СЏ (simple+russian) Рё trgm.
   * **Files**:
 
-    * `api/prisma/schema.prisma`: im\_\* таблицы
-    * `api/prisma/migrations/*/fts.sql`: индексы GIN + trgm
+    * `api/prisma/schema.prisma`: im\_\* С‚Р°Р±Р»РёС†С‹
+    * `api/prisma/migrations/*/fts.sql`: РёРЅРґРµРєСЃС‹ GIN + trgm
     * `api/src/modules/im/*` (skeleton)
   * **Step Dependencies**: Step 9
 
 * [x] Step 11: Cases/Tasks/Analytics/Audit/Files/Canvases/Templates
 
-  * **Task**: Остальные сущности + append‑only audit триггер.
+  * **Task**: РћСЃС‚Р°Р»СЊРЅС‹Рµ СЃСѓС‰РЅРѕСЃС‚Рё + appendвЂ‘only audit С‚СЂРёРіРіРµСЂ.
   * **Files**:
 
     * `api/prisma/schema.prisma`: cases, tasks, analytics\_snapshots, audit\_logs, files, canvases, templates, template\_specs, tips
-    * `api/prisma/migrations/*/audit_no_ud.sql`: запрет update/delete
+    * `api/prisma/migrations/*/audit_no_ud.sql`: Р·Р°РїСЂРµС‚ update/delete
   * **Step Dependencies**: Step 10
 
 ## Web Foundation (Next.js)
 
 * [x] Step 12: Next.js app shell + routing
 
-  * **Task**: Настроить RSC (app dir), маршруты: `/login,/chats,/messages,/library,/canvas,/journal,/admin,/analytics,/search`.
+  * **Task**: РќР°СЃС‚СЂРѕРёС‚СЊ RSC (app dir), РјР°СЂС€СЂСѓС‚С‹: `/login,/chats,/messages,/library,/canvas,/journal,/admin,/analytics,/search`.
   * **Files**:
 
     * `web/next.config.js`
-    * `web/app/layout.tsx`: базовый макет
+    * `web/app/layout.tsx`: Р±Р°Р·РѕРІС‹Р№ РјР°РєРµС‚
     * `web/app/page.tsx`: redirect/login
     * `web/app/login/page.tsx`
     * `web/styles/globals.css`
@@ -709,7 +709,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [x] Step 13: Design system tokens + Tailwind + Headless UI + Framer
 
-  * **Task**: Подключить Tailwind, токены палитры/радиусов/шрифтов, базовые компоненты.
+  * **Task**: РџРѕРґРєР»СЋС‡РёС‚СЊ Tailwind, С‚РѕРєРµРЅС‹ РїР°Р»РёС‚СЂС‹/СЂР°РґРёСѓСЃРѕРІ/С€СЂРёС„С‚РѕРІ, Р±Р°Р·РѕРІС‹Рµ РєРѕРјРїРѕРЅРµРЅС‚С‹.
   * **Files**:
 
     * `web/tailwind.config.ts`
@@ -723,7 +723,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [x] Step 14: i18n (RU/KZ) + persistence
 
-  * **Task**: i18next, ресурсы RU/KZ, переключатель языка (persist в localStorage), контекст.
+  * **Task**: i18next, СЂРµСЃСѓСЂСЃС‹ RU/KZ, РїРµСЂРµРєР»СЋС‡Р°С‚РµР»СЊ СЏР·С‹РєР° (persist РІ localStorage), РєРѕРЅС‚РµРєСЃС‚.
   * **Files**:
 
     * `packages/i18n/src/index.ts`
@@ -735,21 +735,21 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [x] Step 15: API client & state
 
-  * **Task**: TanStack Query, Axios OpenAPI client генерация, Zustand для UI/WS.
+  * **Task**: TanStack Query, Axios OpenAPI client РіРµРЅРµСЂР°С†РёСЏ, Zustand РґР»СЏ UI/WS.
   * **Files**:
 
     * `web/lib/apiClient.ts`
     * `web/lib/query.ts`
     * `web/lib/store.ts`
-    * `web/lib/ws.ts`: Socket.IO клиент
-    * `web/scripts/openapi-gen.ts`: генерация клиента
+    * `web/lib/ws.ts`: Socket.IO РєР»РёРµРЅС‚
+    * `web/scripts/openapi-gen.ts`: РіРµРЅРµСЂР°С†РёСЏ РєР»РёРµРЅС‚Р°
   * **Step Dependencies**: Step 6
 
 ## AuthN/Z
 
 * [x] Step 16: Auth module (pwd + lockout)
 
-  * **Task**: Local strategy, pwd policy (≥12, classes), 10 неудач → 15m lockout, rate limit.
+  * **Task**: Local strategy, pwd policy (в‰Ґ12, classes), 10 РЅРµСѓРґР°С‡ в†’ 15m lockout, rate limit.
   * **Files**:
 
     * `api/src/modules/auth/auth.module.ts`
@@ -761,7 +761,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [x] Step 17: Simulated ECP/Aitu strategies
 
-  * **Task**: Эндпоинты симуляции входа (ввод ФИО+ИИН, департамент опц.), валидация формата ИИН.
+  * **Task**: Р­РЅРґРїРѕРёРЅС‚С‹ СЃРёРјСѓР»СЏС†РёРё РІС…РѕРґР° (РІРІРѕРґ Р¤РРћ+РРРќ, РґРµРїР°СЂС‚Р°РјРµРЅС‚ РѕРїС†.), РІР°Р»РёРґР°С†РёСЏ С„РѕСЂРјР°С‚Р° РРРќ.
   * **Files**:
 
     * `api/src/modules/auth/ecp-aitu.controller.ts`
@@ -771,7 +771,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [x] Step 18: JWT + refresh rotation + sessions list
 
-  * **Task**: Access(15m)/Refresh(30d) с ротацией, Redis ревокация, list devices, logout-all.
+  * **Task**: Access(15m)/Refresh(30d) СЃ СЂРѕС‚Р°С†РёРµР№, Redis СЂРµРІРѕРєР°С†РёСЏ, list devices, logout-all.
   * **Files**:
 
     * `api/src/modules/auth/jwt.strategy.ts`
@@ -780,31 +780,31 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/auth/sessions.service.ts`
   * **Step Dependencies**: Step 16
 
-* [ ] Step 19: RBAC guard + route protection (web)
+* [x] Step 19: RBAC guard + route protection (web)
 
-  * **Task**: Защитить /chats,/messages,...; роли employee/supervisor/admin.
+  * **Task**: Р—Р°С‰РёС‚РёС‚СЊ /chats,/messages,...; СЂРѕР»Рё employee/supervisor/admin.
   * **Files**:
 
     * `api/src/common/guards/rbac.guard.ts`
-    * `web/middleware.ts`: проверка сессии/редирект на /login
+    * `web/middleware.ts`: РїСЂРѕРІРµСЂРєР° СЃРµСЃСЃРёРё/СЂРµРґРёСЂРµРєС‚ РЅР° /login
     * `web/lib/auth.ts`: helpers
   * **Step Dependencies**: Step 18
 
 * [ ] Step 20: Auth pages (web) + language persistence
 
-  * **Task**: Форма логина (pwd/ECP/Aitu), капча плейсхолдер, ошибки RU/KZ, список устройств.
+  * **Task**: Р¤РѕСЂРјР° Р»РѕРіРёРЅР° (pwd/ECP/Aitu), РєР°РїС‡Р° РїР»РµР№СЃС…РѕР»РґРµСЂ, РѕС€РёР±РєРё RU/KZ, СЃРїРёСЃРѕРє СѓСЃС‚СЂРѕР№СЃС‚РІ.
   * **Files**:
 
-    * `web/app/login/page.tsx` (расширить)
+    * `web/app/login/page.tsx` (СЂР°СЃС€РёСЂРёС‚СЊ)
     * `web/app/account/sessions/page.tsx`
     * `web/components/AuthForm.tsx`
   * **Step Dependencies**: Step 19
 
 ## Templates & Library
 
-* [ ] Step 21: Templates backend CRUD + YAML front‑matter
+* [ ] Step 21: Templates backend CRUD + YAML frontвЂ‘matter
 
-  * **Task**: Admin‑эндпоинты, парсинг front‑matter, версии, RU/KZ пары.
+  * **Task**: AdminвЂ‘СЌРЅРґРїРѕРёРЅС‚С‹, РїР°СЂСЃРёРЅРі frontвЂ‘matter, РІРµСЂСЃРёРё, RU/KZ РїР°СЂС‹.
   * **Files**:
 
     * `api/src/modules/templates/templates.module.ts`
@@ -815,7 +815,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 22: Library UI (list, filters, search)
 
-  * **Task**: Список шаблонов/канвасов, метаданные, поиск/фильтры, действия Generate/Download.
+  * **Task**: РЎРїРёСЃРѕРє С€Р°Р±Р»РѕРЅРѕРІ/РєР°РЅРІР°СЃРѕРІ, РјРµС‚Р°РґР°РЅРЅС‹Рµ, РїРѕРёСЃРє/С„РёР»СЊС‚СЂС‹, РґРµР№СЃС‚РІРёСЏ Generate/Download.
   * **Files**:
 
     * `web/app/library/page.tsx`
@@ -823,18 +823,18 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `web/features/library/FiltersBar.tsx`
   * **Step Dependencies**: Step 21
 
-* [ ] Step 23: “Download blank” DOCX (style pack)
+* [ ] Step 23: вЂњDownload blankвЂќ DOCX (style pack)
 
-  * **Task**: Генерация пустого DOCX с пакетом стилей.
+  * **Task**: Р“РµРЅРµСЂР°С†РёСЏ РїСѓСЃС‚РѕРіРѕ DOCX СЃ РїР°РєРµС‚РѕРј СЃС‚РёР»РµР№.
   * **Files**:
 
     * `api/src/modules/templates/docxStylePack.ts`
     * `api/src/modules/templates/templates.controller.ts` (endpoint download)
   * **Step Dependencies**: Step 21
 
-* [ ] Step 24: Preview (dry‑run) in Canvas
+* [ ] Step 24: Preview (dryвЂ‘run) in Canvas
 
-  * **Task**: Эмуляция генерации для предпросмотра в Canvas без сохранения.
+  * **Task**: Р­РјСѓР»СЏС†РёСЏ РіРµРЅРµСЂР°С†РёРё РґР»СЏ РїСЂРµРґРїСЂРѕСЃРјРѕС‚СЂР° РІ Canvas Р±РµР· СЃРѕС…СЂР°РЅРµРЅРёСЏ.
   * **Files**:
 
     * `api/src/modules/templates/preview.service.ts`
@@ -845,17 +845,17 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 25: FastAPI model sidecar skeleton
 
-  * **Task**: `/infer` контракт (strict JSON), таймауты, схема ответа.
+  * **Task**: `/infer` РєРѕРЅС‚СЂР°РєС‚ (strict JSON), С‚Р°Р№РјР°СѓС‚С‹, СЃС…РµРјР° РѕС‚РІРµС‚Р°.
   * **Files**:
 
-    * `model/app.py`: FastAPI, pydantic модели
+    * `model/app.py`: FastAPI, pydantic РјРѕРґРµР»Рё
     * `model/schema.py`: JSON schema
-    * `model/validators.py`: базовые проверки
+    * `model/validators.py`: Р±Р°Р·РѕРІС‹Рµ РїСЂРѕРІРµСЂРєРё
   * **Step Dependencies**: Step 5
 
-* [ ] Step 26: API↔Model client with retry/circuit‑breaker
+* [ ] Step 26: APIв†”Model client with retry/circuitвЂ‘breaker
 
-  * **Task**: HTTP клиент с таймаутом, 1 retry, CB (open/half‑open).
+  * **Task**: HTTP РєР»РёРµРЅС‚ СЃ С‚Р°Р№РјР°СѓС‚РѕРј, 1 retry, CB (open/halfвЂ‘open).
   * **Files**:
 
     * `api/src/modules/llm/llm.client.ts`
@@ -865,7 +865,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 27: LLM validators (Ajv JSON, RU/KZ detection, banned phrases)
 
-  * **Task**: Схема из спецификации, CLD3/lingua детектор, одно автопереспрашивание.
+  * **Task**: РЎС…РµРјР° РёР· СЃРїРµС†РёС„РёРєР°С†РёРё, CLD3/lingua РґРµС‚РµРєС‚РѕСЂ, РѕРґРЅРѕ Р°РІС‚РѕРїРµСЂРµСЃРїСЂР°С€РёРІР°РЅРёРµ.
   * **Files**:
 
     * `api/src/modules/llm/validators/jsonSchema.ts`
@@ -875,7 +875,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 28: Chat APIs & storage
 
-  * **Task**: `POST /api/chats`, `GET/POST /api/chats/:id/messages` (лимит 10), `POST /api/llm/ask` (телеметрия, квоты).
+  * **Task**: `POST /api/chats`, `GET/POST /api/chats/:id/messages` (Р»РёРјРёС‚ 10), `POST /api/llm/ask` (С‚РµР»РµРјРµС‚СЂРёСЏ, РєРІРѕС‚С‹).
   * **Files**:
 
     * `api/src/modules/chats/chats.controller.ts`
@@ -887,7 +887,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 29: Chat UI + mentor mode + tips carousel
 
-  * **Task**: Компоненты Composer/List/MessageActions, модалка "Новый чат" при лимите, Framer carousel (4–6с).
+  * **Task**: РљРѕРјРїРѕРЅРµРЅС‚С‹ Composer/List/MessageActions, РјРѕРґР°Р»РєР° "РќРѕРІС‹Р№ С‡Р°С‚" РїСЂРё Р»РёРјРёС‚Рµ, Framer carousel (4вЂ“6СЃ).
   * **Files**:
 
     * `web/app/chats/page.tsx`
@@ -899,7 +899,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 30: Message actions (Open in Canvas, Archive, Report, Delete)
 
-  * **Task**: Эндпоинты и UI; “Share” отсутствует; жалобы для метрики.
+  * **Task**: Р­РЅРґРїРѕРёРЅС‚С‹ Рё UI; вЂњShareвЂќ РѕС‚СЃСѓС‚СЃС‚РІСѓРµС‚; Р¶Р°Р»РѕР±С‹ РґР»СЏ РјРµС‚СЂРёРєРё.
   * **Files**:
 
     * `api/src/modules/chats/messages.controller.ts` (actions)
@@ -910,7 +910,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 31: Canvas editor (TipTap/ProseMirror)
 
-  * **Task**: Редактирование только AI‑текста, маркеры/стили.
+  * **Task**: Р РµРґР°РєС‚РёСЂРѕРІР°РЅРёРµ С‚РѕР»СЊРєРѕ AIвЂ‘С‚РµРєСЃС‚Р°, РјР°СЂРєРµСЂС‹/СЃС‚РёР»Рё.
   * **Files**:
 
     * `web/app/canvas/[messageId]/page.tsx`
@@ -919,7 +919,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 32: DOCX export (docx/docxtemplater + style pack)
 
-  * **Task**: Серверный рендер Markdown→DOCX, стили: Normal, H1–H3, Bullet, Number, Table, Citation, Signature.
+  * **Task**: РЎРµСЂРІРµСЂРЅС‹Р№ СЂРµРЅРґРµСЂ Markdownв†’DOCX, СЃС‚РёР»Рё: Normal, H1вЂ“H3, Bullet, Number, Table, Citation, Signature.
   * **Files**:
 
     * `api/src/modules/canvas/export.docx.ts`
@@ -929,7 +929,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 33: PDF via LO headless + AV scan + MinIO
 
-  * **Task**: Конвертация DOCX→PDF, `clamdscan`, загрузка в MinIO (SSE), файл‑политика имени.
+  * **Task**: РљРѕРЅРІРµСЂС‚Р°С†РёСЏ DOCXв†’PDF, `clamdscan`, Р·Р°РіСЂСѓР·РєР° РІ MinIO (SSE), С„Р°Р№Р»вЂ‘РїРѕР»РёС‚РёРєР° РёРјРµРЅРё.
   * **Files**:
 
     * `api/src/modules/canvas/export.pdf.ts`
@@ -940,18 +940,18 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 34: Library integration for Canvas files
 
-  * **Task**: Список версий/файлов, скачивание по signed URL.
+  * **Task**: РЎРїРёСЃРѕРє РІРµСЂСЃРёР№/С„Р°Р№Р»РѕРІ, СЃРєР°С‡РёРІР°РЅРёРµ РїРѕ signed URL.
   * **Files**:
 
     * `api/src/modules/files/files.controller.ts`
     * `web/features/library/CanvasList.tsx`
   * **Step Dependencies**: Step 33
 
-## Internal Messaging (AITU‑like)
+## Internal Messaging (AITUвЂ‘like)
 
 * [ ] Step 35: IM REST + WS gateway
 
-  * **Task**: Socket.IO gateway (`/im`), JWT handshake, события send/read/typing; REST CRUD.
+  * **Task**: Socket.IO gateway (`/im`), JWT handshake, СЃРѕР±С‹С‚РёСЏ send/read/typing; REST CRUD.
   * **Files**:
 
     * `api/src/modules/im/im.gateway.ts`
@@ -961,16 +961,16 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 36: Attachments validation (template | ai\_message)
 
-  * **Task**: Проверки существования и доступа, запрет внешних URL.
+  * **Task**: РџСЂРѕРІРµСЂРєРё СЃСѓС‰РµСЃС‚РІРѕРІР°РЅРёСЏ Рё РґРѕСЃС‚СѓРїР°, Р·Р°РїСЂРµС‚ РІРЅРµС€РЅРёС… URL.
   * **Files**:
 
     * `api/src/modules/im/attachments.guard.ts`
-    * `api/src/modules/im/im.service.ts` (валидация)
+    * `api/src/modules/im/im.service.ts` (РІР°Р»РёРґР°С†РёСЏ)
   * **Step Dependencies**: Step 35
 
 * [ ] Step 37: Read receipts + unread counters (SQL)
 
-  * **Task**: UPSERT квитанций, запросы unread; конкуренты/гонки.
+  * **Task**: UPSERT РєРІРёС‚Р°РЅС†РёР№, Р·Р°РїСЂРѕСЃС‹ unread; РєРѕРЅРєСѓСЂРµРЅС‚С‹/РіРѕРЅРєРё.
   * **Files**:
 
     * `api/src/modules/im/read-receipts.service.ts`
@@ -979,7 +979,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 38: IM UI (threads list, thread view, optimistic send)
 
-  * **Task**: Bubble layout, эмодзи, чипы вложений, превью дип‑ссылок, бэйджи непрочитанного, тосты.
+  * **Task**: Bubble layout, СЌРјРѕРґР·Рё, С‡РёРїС‹ РІР»РѕР¶РµРЅРёР№, РїСЂРµРІСЊСЋ РґРёРївЂ‘СЃСЃС‹Р»РѕРє, Р±СЌР№РґР¶Рё РЅРµРїСЂРѕС‡РёС‚Р°РЅРЅРѕРіРѕ, С‚РѕСЃС‚С‹.
   * **Files**:
 
     * `web/app/messages/page.tsx`
@@ -991,7 +991,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 39: Polling fallback + offline queue
 
-  * **Task**: Fallback `since=...` REST, IndexedDB очередь отправки.
+  * **Task**: Fallback `since=...` REST, IndexedDB РѕС‡РµСЂРµРґСЊ РѕС‚РїСЂР°РІРєРё.
   * **Files**:
 
     * `web/lib/imPolling.ts`
@@ -1002,7 +1002,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 40: Cases & Tasks backend
 
-  * **Task**: CRUD, статусы, приоритет, напоминания (cron), soft‑delete.
+  * **Task**: CRUD, СЃС‚Р°С‚СѓСЃС‹, РїСЂРёРѕСЂРёС‚РµС‚, РЅР°РїРѕРјРёРЅР°РЅРёСЏ (cron), softвЂ‘delete.
   * **Files**:
 
     * `api/src/modules/journal/journal.module.ts`
@@ -1011,9 +1011,9 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/journal/reminders.cron.ts`
   * **Step Dependencies**: Step 11
 
-* [ ] Step 41: Journal UI (3‑панельный)
+* [ ] Step 41: Journal UI (3вЂ‘РїР°РЅРµР»СЊРЅС‹Р№)
 
-  * **Task**: Левый список, центр — сводка кейса, справа — быстрые действия.
+  * **Task**: Р›РµРІС‹Р№ СЃРїРёСЃРѕРє, С†РµРЅС‚СЂ вЂ” СЃРІРѕРґРєР° РєРµР№СЃР°, СЃРїСЂР°РІР° вЂ” Р±С‹СЃС‚СЂС‹Рµ РґРµР№СЃС‚РІРёСЏ.
   * **Files**:
 
     * `web/app/journal/page.tsx`
@@ -1025,7 +1025,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 42: Analytics backend summary
 
-  * **Task**: `GET /api/analytics/summary?from&to`, агрегации (totals, per‑employee, complaints, IM).
+  * **Task**: `GET /api/analytics/summary?from&to`, Р°РіСЂРµРіР°С†РёРё (totals, perвЂ‘employee, complaints, IM).
   * **Files**:
 
     * `api/src/modules/analytics/analytics.controller.ts`
@@ -1034,7 +1034,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 43: Analytics UI + exports (PNG/CSV)
 
-  * **Task**: Графики, таблицы, экспорт PNG/CSV.
+  * **Task**: Р“СЂР°С„РёРєРё, С‚Р°Р±Р»РёС†С‹, СЌРєСЃРїРѕСЂС‚ PNG/CSV.
   * **Files**:
 
     * `web/app/analytics/page.tsx`
@@ -1046,7 +1046,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 44: Users/Roles/Departments admin
 
-  * **Task**: CRUD, назначение ролей, смена департаментов.
+  * **Task**: CRUD, РЅР°Р·РЅР°С‡РµРЅРёРµ СЂРѕР»РµР№, СЃРјРµРЅР° РґРµРїР°СЂС‚Р°РјРµРЅС‚РѕРІ.
   * **Files**:
 
     * `api/src/modules/admin/admin.controller.ts`
@@ -1056,7 +1056,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 45: Template Manager (Markdown+YAML, versions)
 
-  * **Task**: Редактор, предпросмотр, публикация.
+  * **Task**: Р РµРґР°РєС‚РѕСЂ, РїСЂРµРґРїСЂРѕСЃРјРѕС‚СЂ, РїСѓР±Р»РёРєР°С†РёСЏ.
   * **Files**:
 
     * `web/app/admin/templates/page.tsx`
@@ -1065,7 +1065,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 46: Tips Manager + IM controls + Audit viewer
 
-  * **Task**: Сортировка/категории советов; закрытие бесед; просмотр флагов; аудит (immutable).
+  * **Task**: РЎРѕСЂС‚РёСЂРѕРІРєР°/РєР°С‚РµРіРѕСЂРёРё СЃРѕРІРµС‚РѕРІ; Р·Р°РєСЂС‹С‚РёРµ Р±РµСЃРµРґ; РїСЂРѕСЃРјРѕС‚СЂ С„Р»Р°РіРѕРІ; Р°СѓРґРёС‚ (immutable).
   * **Files**:
 
     * `web/app/admin/tips/page.tsx`
@@ -1077,7 +1077,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 47: Unified FTS backend
 
-  * **Task**: CTE по источникам, `ts_rank` веса, пагинация, фильтры.
+  * **Task**: CTE РїРѕ РёСЃС‚РѕС‡РЅРёРєР°Рј, `ts_rank` РІРµСЃР°, РїР°РіРёРЅР°С†РёСЏ, С„РёР»СЊС‚СЂС‹.
   * **Files**:
 
     * `api/src/modules/search/search.controller.ts`
@@ -1087,7 +1087,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 48: Search UI
 
-  * **Task**: Единая выдача с типами, фильтрами, переходами.
+  * **Task**: Р•РґРёРЅР°СЏ РІС‹РґР°С‡Р° СЃ С‚РёРїР°РјРё, С„РёР»СЊС‚СЂР°РјРё, РїРµСЂРµС…РѕРґР°РјРё.
   * **Files**:
 
     * `web/app/search/page.tsx`
@@ -1098,7 +1098,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 49: OTEL traces + Prom metrics + Loki logs
 
-  * **Task**: Интеграция OTEL SDK в API/Model/Web, базовые метрики, корреляция запросов.
+  * **Task**: РРЅС‚РµРіСЂР°С†РёСЏ OTEL SDK РІ API/Model/Web, Р±Р°Р·РѕРІС‹Рµ РјРµС‚СЂРёРєРё, РєРѕСЂСЂРµР»СЏС†РёСЏ Р·Р°РїСЂРѕСЃРѕРІ.
   * **Files**:
 
     * `api/src/telemetry/otel.ts`
@@ -1110,18 +1110,18 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 50: PII masking, headers, CORS, rate limits/quotas
 
-  * **Task**: Маскирование ИИН/почты/тел., secure headers, лимиты для LLM/IM.
+  * **Task**: РњР°СЃРєРёСЂРѕРІР°РЅРёРµ РРРќ/РїРѕС‡С‚С‹/С‚РµР»., secure headers, Р»РёРјРёС‚С‹ РґР»СЏ LLM/IM.
   * **Files**:
 
     * `api/src/common/logging/pii-mask.ts`
     * `api/src/common/security/headers.ts`
-    * `api/src/modules/llm/quotas.ts` (расширение)
+    * `api/src/modules/llm/quotas.ts` (СЂР°СЃС€РёСЂРµРЅРёРµ)
     * `api/src/modules/im/rate-limit.guard.ts`
   * **Step Dependencies**: Step 28, Step 35
 
 * [ ] Step 51: Web hardening + A11y checks
 
-  * **Task**: CSP, keyboard навигация, контраст AA, фокусы.
+  * **Task**: CSP, keyboard РЅР°РІРёРіР°С†РёСЏ, РєРѕРЅС‚СЂР°СЃС‚ AA, С„РѕРєСѓСЃС‹.
   * **Files**:
 
     * `web/middleware.ts` (CSP)
@@ -1133,7 +1133,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 52: p95 budgets & graceful shutdown
 
-  * **Task**: Замеры p95 (исключая модель), корректное завершение HTTP/WS, авто‑reconnect.
+  * **Task**: Р—Р°РјРµСЂС‹ p95 (РёСЃРєР»СЋС‡Р°СЏ РјРѕРґРµР»СЊ), РєРѕСЂСЂРµРєС‚РЅРѕРµ Р·Р°РІРµСЂС€РµРЅРёРµ HTTP/WS, Р°РІС‚РѕвЂ‘reconnect.
   * **Files**:
 
     * `api/src/main.ts` (graceful)
@@ -1145,7 +1145,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 53: Test harness (Jest, Playwright, k6, ZAP)
 
-  * **Task**: Настроить тестовые раннеры и скрипты.
+  * **Task**: РќР°СЃС‚СЂРѕРёС‚СЊ С‚РµСЃС‚РѕРІС‹Рµ СЂР°РЅРЅРµСЂС‹ Рё СЃРєСЂРёРїС‚С‹.
   * **Files**:
 
     * `api/jest.config.js`
@@ -1154,18 +1154,18 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `tests/zap/baseline.yaml`
   * **Step Dependencies**: Step 2
 
-* [ ] Step 54: Unit tests — Auth & LLM validators
+* [ ] Step 54: Unit tests вЂ” Auth & LLM validators
 
-  * **Task**: Тесты блокировок/ротации/JSON schema/lang mismatch.
+  * **Task**: РўРµСЃС‚С‹ Р±Р»РѕРєРёСЂРѕРІРѕРє/СЂРѕС‚Р°С†РёРё/JSON schema/lang mismatch.
   * **Files**:
 
     * `api/src/modules/auth/__tests__/auth.spec.ts`
     * `api/src/modules/llm/__tests__/validators.spec.ts`
   * **Step Dependencies**: Step 18, Step 27
 
-* [ ] Step 55: Integration (Nest E2E) — chats/export
+* [ ] Step 55: Integration (Nest E2E) вЂ” chats/export
 
-  * **Task**: E2E `/api/llm/ask` (валид/невалид/репромпт/лимит), экспорт DOCX→PDF smoke.
+  * **Task**: E2E `/api/llm/ask` (РІР°Р»РёРґ/РЅРµРІР°Р»РёРґ/СЂРµРїСЂРѕРјРїС‚/Р»РёРјРёС‚), СЌРєСЃРїРѕСЂС‚ DOCXв†’PDF smoke.
   * **Files**:
 
     * `api/test/chats.e2e-spec.ts`
@@ -1174,7 +1174,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 56: Frontend E2E (Playwright)
 
-  * **Task**: Логин, RU/KZ, лимит 10, IM realtime, deep‑links.
+  * **Task**: Р›РѕРіРёРЅ, RU/KZ, Р»РёРјРёС‚ 10, IM realtime, deepвЂ‘links.
   * **Files**:
 
     * `web/tests/e2e/auth.spec.ts`
@@ -1183,7 +1183,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 57: Contract tests + OpenAPI snapshots + Pact
 
-  * **Task**: Фиксация контрактов API↔Web, API↔Model.
+  * **Task**: Р¤РёРєСЃР°С†РёСЏ РєРѕРЅС‚СЂР°РєС‚РѕРІ APIв†”Web, APIв†”Model.
   * **Files**:
 
     * `api/src/openapi.ts`
@@ -1193,7 +1193,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 58: Load tests (k6) + p95 gate
 
-  * **Task**: IM 1k concurrent; чат p95<2s (без модели).
+  * **Task**: IM 1k concurrent; С‡Р°С‚ p95<2s (Р±РµР· РјРѕРґРµР»Рё).
   * **Files**:
 
     * `tests/k6/chat_load.js`
@@ -1202,18 +1202,18 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## DevOps & CI/CD
 
-* [ ] Step 59: CI — build, lint, tests, security scans, Trivy
+* [ ] Step 59: CI вЂ” build, lint, tests, security scans, Trivy
 
-  * **Task**: Расширить CI для образов, миграций, Trivy, SBOM.
+  * **Task**: Р Р°СЃС€РёСЂРёС‚СЊ CI РґР»СЏ РѕР±СЂР°Р·РѕРІ, РјРёРіСЂР°С†РёР№, Trivy, SBOM.
   * **Files**:
 
-    * `.github/workflows/ci.yml` (обновить)
+    * `.github/workflows/ci.yml` (РѕР±РЅРѕРІРёС‚СЊ)
     * `infra/trivy/config.yaml`
   * **Step Dependencies**: Step 2
 
 * [ ] Step 60: CD pipeline (manual)
 
-  * **Task**: Джоб на деплой: `docker compose pull && up -d`, миграции, рестарт systemd.
+  * **Task**: Р”Р¶РѕР± РЅР° РґРµРїР»РѕР№: `docker compose pull && up -d`, РјРёРіСЂР°С†РёРё, СЂРµСЃС‚Р°СЂС‚ systemd.
   * **Files**:
 
     * `.github/workflows/cd.yml`
@@ -1224,7 +1224,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 61: Seeders (mock ECP/Aitu, tips, templates, cases, IM demo)
 
-  * **Task**: Скрипты наполнения.
+  * **Task**: РЎРєСЂРёРїС‚С‹ РЅР°РїРѕР»РЅРµРЅРёСЏ.
   * **Files**:
 
     * `api/src/seed/seed.ts`
@@ -1235,7 +1235,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 * [ ] Step 62: Runbooks (backups/restore, keys, rotation)
 
-  * **Task**: Документация эксплуатации, аварийные процедуры.
+  * **Task**: Р”РѕРєСѓРјРµРЅС‚Р°С†РёСЏ СЌРєСЃРїР»СѓР°С‚Р°С†РёРё, Р°РІР°СЂРёР№РЅС‹Рµ РїСЂРѕС†РµРґСѓСЂС‹.
   * **Files**:
 
     * `docs/runbooks/backup-restore.md`
@@ -1248,7 +1248,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 * All commands succeed (lint, typecheck, tests, build).
 * Security and i18n unchanged or improved; RBAC/validation intact; no PII leaks.
 * Observability present on new endpoints/WS handlers.
-* The step’s checkbox is ticked in this file via update\_plan\_patch (Section 6.3).
+* The stepвЂ™s checkbox is ticked in this file via update\_plan\_patch (Section 6.3).
 
 8. Common Commands (conventions)
 

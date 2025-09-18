@@ -4,6 +4,8 @@ import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { User } from '@prisma/client';
 import type { FastifyRequest } from 'fastify';
 
+import { Public } from '../../common/decorators/public.decorator';
+
 import { SimulatedIdentityDto } from './dto/simulated-identity.dto';
 import { LocalLoginResponseDto } from './auth.controller';
 
@@ -14,6 +16,7 @@ interface SimulatedAuthRequest extends FastifyRequest {
 @ApiTags('auth')
 @Controller({ path: 'auth', version: '1' })
 export class EcpAituController {
+  @Public()
   @UseGuards(AuthGuard('ecp'))
   @Post('ecp/login')
   @HttpCode(HttpStatus.OK)
@@ -29,6 +32,7 @@ export class EcpAituController {
     };
   }
 
+  @Public()
   @UseGuards(AuthGuard('aitu'))
   @Post('aitu/login')
   @HttpCode(HttpStatus.OK)

@@ -1,9 +1,12 @@
 import { Controller, Get } from '@nestjs/common';
 
+import { Public } from '../common/decorators/public.decorator';
+
 import { APP_NAME } from '../common/constants';
 
 @Controller('health')
 export class HealthController {
+  @Public()
   @Get('liveness')
   liveness() {
     return {
@@ -13,6 +16,7 @@ export class HealthController {
     };
   }
 
+  @Public()
   @Get('readiness')
   readiness() {
     return {

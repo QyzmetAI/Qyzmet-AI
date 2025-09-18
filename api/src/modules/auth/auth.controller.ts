@@ -5,6 +5,8 @@ import { User, UserRole } from '@prisma/client';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import type { FastifyRequest } from 'fastify';
 
+import { Public } from '../../common/decorators/public.decorator';
+
 import { SessionsService } from './sessions.service';
 
 class LocalLoginDto {
@@ -51,6 +53,7 @@ export class LocalLoginResponseDto {
 export class AuthController {
   constructor(private readonly sessionsService: SessionsService) {}
 
+  @Public()
   @UseGuards(AuthGuard('local'))
   @Post('login')
   @HttpCode(HttpStatus.OK)
