@@ -181,7 +181,7 @@ model Citation {
   effectiveFrom DateTime?   @map("effective_from")
   articleNum    String?     @map("article_num") @db.VarChar(64)
   articleTitle  String?     @map("article_title") @db.VarChar(512)
-  pages         Int[]       @db.Int4
+  pages         Int[]
   score         Decimal     @map("score") @db.Decimal(5, 4)
 
   message ChatMessage @relation(fields: [chatMessageId], references: [id], onDelete: Cascade)

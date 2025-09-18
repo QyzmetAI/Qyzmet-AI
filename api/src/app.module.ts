@@ -9,10 +9,11 @@ import { PrismaModule } from './db/prisma.service';
 import { UsersModule } from './modules/users/users.module';
 import { ChatsModule } from './modules/chats/chats.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { TemplatesModule } from './modules/templates/templates.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule],
+  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule],
   controllers: [HealthController],
   providers: [
     {
@@ -30,6 +31,7 @@ import { HealthController } from './health/health.controller';
   ],
 })
 export class AppModule {}
+
 
 
 

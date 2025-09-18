@@ -21,16 +21,18 @@ export class LoggingInterceptor implements NestInterceptor {
     const { method, url, headers } = request;
     const requestId = headers[REQUEST_ID_HEADER] ?? '-';
     const startedAt = Date.now();
+    const safeMethod = method?.toUpperCase() ?? 'UNKNOWN';
+    const safeUrl = typeof url === 'string' ? url : '-';
 
     return next.handle().pipe(
       tap(() => {
         const duration = Date.now() - startedAt;
-        this.logger.log(${method}  ìñ []);
+        this.logger.log(`${safeMethod} ${safeUrl} ${duration}Ð¼Ñ [${requestId}]`);
       }),
       catchError((error) => {
         const duration = Date.now() - startedAt;
         const status = error?.status ?? 500;
-        this.logger.warn(${method}  ->  ìñ []);
+        this.logger.warn(`${safeMethod} ${safeUrl} -> ${status} ${duration}Ð¼Ñ [${requestId}]`);
         return throwError(() => error);
       }),
     );

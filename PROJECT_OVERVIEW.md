@@ -1,4 +1,4 @@
-﻿QyzmetAI вЂ” Project Master (Codex SSoT)
+QyzmetAI вЂ” Project Master (Codex SSoT)
 
 READ FIRST
 
@@ -802,7 +802,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 
 ## Templates & Library
 
-* [ ] Step 21: Templates backend CRUD + YAML frontвЂ‘matter
+* [x] Step 21: Templates backend CRUD + YAML frontвЂ‘matter
 
   * **Task**: AdminвЂ‘СЌРЅРґРїРѕРёРЅС‚С‹, РїР°СЂСЃРёРЅРі frontвЂ‘matter, РІРµСЂСЃРёРё, RU/KZ РїР°СЂС‹.
   * **Files**:
