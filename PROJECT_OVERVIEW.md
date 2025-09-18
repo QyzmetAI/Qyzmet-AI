@@ -707,7 +707,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `web/styles/globals.css`
   * **Step Dependencies**: Step 1
 
-* [ ] Step 13: Design system tokens + Tailwind + Headless UI + Framer
+* [x] Step 13: Design system tokens + Tailwind + Headless UI + Framer
 
   * **Task**: Подключить Tailwind, токены палитры/радиусов/шрифтов, базовые компоненты.
   * **Files**:
@@ -721,7 +721,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `packages/ui/src/components/Toast.tsx`
   * **Step Dependencies**: Step 12
 
-* [ ] Step 14: i18n (RU/KZ) + persistence
+* [x] Step 14: i18n (RU/KZ) + persistence
 
   * **Task**: i18next, ресурсы RU/KZ, переключатель языка (persist в localStorage), контекст.
   * **Files**:
@@ -1258,5 +1258,6 @@ Canvas: Open→Edit→Export→links/history in Library.
 * pnpm -w build
 * prisma migrate dev / deploy (if Prisma is used)
 * docker compose up -d (if infra touched)
+
 
 

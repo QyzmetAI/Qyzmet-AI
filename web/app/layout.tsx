@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { FALLBACK_LANGUAGE } from "@qyzmet/i18n";
+
 import "../styles/globals.css";
+import { I18nProvider } from "./providers";
+import { LanguageToggle } from "../components/LanguageToggle";
 
 export const metadata: Metadata = {
   title: "Qyzmet AI",
@@ -13,9 +17,18 @@ export default function RootLayout({
   children: ReactNode;
 }) {
   return (
-    <html lang="ru">
+    <html lang={FALLBACK_LANGUAGE}>
       <body className="bg-surface text-text-primary">
-        <main className="min-h-screen">{children}</main>
+        <I18nProvider>
+          <div className="flex min-h-screen flex-col">
+            <header className="border-b border-border/60 bg-surface/80 backdrop-blur">
+              <div className="mx-auto flex w-full max-w-5xl justify-end px-6 py-4">
+                <LanguageToggle />
+              </div>
+            </header>
+            <main className="flex-1">{children}</main>
+          </div>
+        </I18nProvider>
       </body>
     </html>
   );
