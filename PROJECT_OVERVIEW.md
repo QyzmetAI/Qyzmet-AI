@@ -621,7 +621,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Backend Foundation (NestJS)
 
-* [ ] Step 6: NestJS bootstrap + config
+* [x] Step 6: NestJS bootstrap + config
 
   * **Task**: Инициализировать `api` (NestJS, Fastify), конфиг, валидация, OpenAPI, health endpoints.
   * **Files**:
