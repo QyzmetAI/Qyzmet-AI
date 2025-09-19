@@ -15,6 +15,7 @@ import {
   type LibraryTemplate,
   type TemplateStatus,
 } from "../../features/library/TemplateList";
+import { CanvasList } from "../../features/library/CanvasList";
 import { LIBRARY_COPY, type LibraryText } from "../../features/library/copy";
 
 type LibraryTab = "templates" | "canvases";
@@ -244,7 +245,8 @@ export default function LibraryPage(): JSX.Element {
           copy={copy}
         />
       ) : (
-        <section className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-border-subtle bg-white px-10 py-20 text-center shadow-sm">
+        <CanvasList language={language} copy={copy} />
+        <section className="hidden flex flex-col items-center justify-center gap-4 rounded-2xl border border-border-subtle bg-white px-10 py-20 text-center shadow-sm">
           <span className="text-5xl" aria-hidden>
             🗂️
           </span>
@@ -255,4 +257,3 @@ export default function LibraryPage(): JSX.Element {
     </main>
   );
 }
-

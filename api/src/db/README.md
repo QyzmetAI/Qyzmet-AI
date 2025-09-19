@@ -1,4 +1,4 @@
-﻿# Prisma
+# Prisma
 
 ## Environment variables
 - `DATABASE_URL` — PostgreSQL 15 connection string (format `postgresql://user:pass@host:5432/db?schema=public`).

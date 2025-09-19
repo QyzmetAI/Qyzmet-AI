@@ -20,5 +20,8 @@
   "simple-git-hooks": {
     "pre-commit": "pnpm lint",
     "pre-push": "pnpm test"
+  },
+  "dependencies": {
+    "minio": "^8.0.6"
   }
 }

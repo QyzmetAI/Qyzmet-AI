@@ -13,15 +13,15 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-[ ] Step 10: IM entities (conversations/members/messages/attachments/receipts)
+[ ] Step 35: IM REST + WS gateway
 
-  * **Task**: Модели IM с soft‑delete, FTS поля (simple+russian) и trgm.
+  * **Task**: Socket.IO gateway (`/im`), JWT handshake, события send/read/typing; REST CRUD.
   * **Files**:
 
-    * `api/prisma/schema.prisma`: im\_\* таблицы
-    * `api/prisma/migrations/*/fts.sql`: индексы GIN + trgm
-    * `api/src/modules/im/*` (skeleton)
-  * **Step Dependencies**: Step 9
+    * `api/src/modules/im/im.gateway.ts`
+    * `api/src/modules/im/im.controller.ts`
+    * `api/src/modules/im/im.service.ts`
+  * **Step Dependencies**: Step 10
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
@@ -30,7 +30,7 @@ Paste only the spec fragments required to implement THIS step (to reduce tokens)
 - Touch only files needed for THIS step; keep diffs minimal; avoid unrelated refactors.
 - Enforce RBAC, validation, and PII masking if your change crosses API/WS/logging boundaries.
 - When adding endpoints/WS handlers, include minimal OTEL spans/counters.
-- Respect product constraints: no “Share” feature; deep links are internal only.
+- Respect product constraints: no "Share" feature; deep links are internal only.
 - If the step would exceed 20 files or needs prior steps not completed, STOP and return a split/clarification in notes (no code changes).
 
 4) Output Format

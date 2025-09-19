@@ -12,10 +12,12 @@ import { AuthModule } from './modules/auth/auth.module';
 import { TemplatesModule } from './modules/templates/templates.module';
 import { LlmModule } from './modules/llm/llm.module';
 import { CanvasModule } from './modules/canvas/canvas.module';
+import { FilesModule } from './modules/files/files.module';
+import { ImModule } from './modules/im/im.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule, CanvasModule],
+  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule, CanvasModule, FilesModule, ImModule],
   controllers: [HealthController],
   providers: [
     {
@@ -33,4 +35,3 @@ import { HealthController } from './health/health.controller';
   ],
 })
 export class AppModule {}
-

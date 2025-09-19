@@ -53,6 +53,33 @@ export class MinioService {
     }
   }
 
+  // краткий RU-комментарий: получить список объектов по префиксу
+  async listObjects(prefix: string): Promise<Array<{ name: string; size: number; lastModified: Date }>> {
+    const result: Array<{ name: string; size: number; lastModified: Date }> = [];
+
+    return await new Promise((resolve, reject) => {
+      try {
+        const stream = this.client.listObjectsV2(this.bucket, prefix, true);
+
+        stream.on('data', (obj: any) => {
+          if (!obj?.name) return;
+          result.push({ name: obj.name, size: obj.size ?? 0, lastModified: obj.lastModified ?? new Date(0) });
+        });
+
+        stream.on('end', () => resolve(result));
+        stream.on('error', (error: any) => {
+          const err = error as Error;
+          this.logger.error(`MinIO listObjects failed for prefix ${prefix}: ${err.message}`, err.stack);
+          reject(new ServiceUnavailableException('MinIO недоступен при перечислении объектов'));
+        });
+      } catch (error) {
+        const err = error as Error;
+        this.logger.error(`MinIO listObjects threw for prefix ${prefix}: ${err.message}`, err.stack);
+        reject(new ServiceUnavailableException('MinIO недоступен при перечислении объектов'));
+      }
+    });
+  }
+
   async generatePresignedUrl(objectName: string, expirySeconds?: number): Promise<string> {
     const expiry = Math.max(1, expirySeconds ?? this.urlExpirySeconds);
 

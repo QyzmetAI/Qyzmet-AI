@@ -83,4 +83,13 @@ export class ImRepository {
       create: data,
     });
   }
+
+  // Проверка членства пользователя в беседе
+  async isMember(userId: string, conversationId: string): Promise<boolean> {
+    const membership = await this.prisma.imMembership.findFirst({
+      where: { userId, conversationId, deletedAt: null },
+      select: { id: true },
+    });
+    return !!membership;
+  }
 }
