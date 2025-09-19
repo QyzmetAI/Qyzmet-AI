@@ -13,16 +13,15 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 50: PII masking, headers, CORS, rate limits/quotas
+* [ ] Step 51: Web hardening + A11y checks
 
-  * **Task**: Маскирование Н/почты/тел., secure headers, лимиты для LLM/IM.
+  * **Task**: CSP, keyboard навигация, контраст AA, фокусы.
   * **Files**:
 
-    * `api/src/common/logging/pii-mask.ts`
-    * `api/src/common/security/headers.ts`
-    * `api/src/modules/llm/quotas.ts` (расширение)
-    * `api/src/modules/im/rate-limit.guard.ts`
-  * **Step Dependencies**: Step 28, Step 35
+    * `web/middleware.ts` (CSP)
+    * `web/styles/a11y.css`
+    * `web/components/A11yHelpers.tsx`
+  * **Step Dependencies**: Step 12
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).

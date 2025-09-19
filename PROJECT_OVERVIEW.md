@@ -1119,7 +1119,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/im/rate-limit.guard.ts`
   * **Step Dependencies**: Step 28, Step 35
 
-* [ ] Step 51: Web hardening + A11y checks
+* [x] Step 51: Web hardening + A11y checks
 
   * **Task**: CSP, keyboard навигация, контраст AA, фокусы.
   * **Files**:

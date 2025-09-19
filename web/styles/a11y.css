@@ -1,0 +1,86 @@
+/* A11y базовые стили (RU) */
+
+/* Скрытие для скринридеров */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.sr-only-focusable:active,
+.sr-only-focusable:focus {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  clip: auto !important;
+  white-space: normal !important;
+}
+
+/* Ссылка «Пропустить к контенту» */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateY(-120%);
+  background: #ffffff;
+  color: #0F65D1; /* brand.blue.600 */
+  border: 2px solid #0F65D1;
+  padding: 8px 12px;
+  margin: 8px;
+  z-index: 1000;
+  text-decoration: none;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: none;
+}
+
+/* Фокус: высокий контраст AA */
+:where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+  outline: 3px solid #0F65D1; /* контрастный синий */
+  outline-offset: 2px;
+}
+
+/* Убираем нецелевые фокусы, если есть :focus-visible */
+:focus:not(:focus-visible) {
+  outline: none !important;
+}
+
+/* Ссылки: чёткий фокус */
+a:focus-visible {
+  text-decoration: underline;
+}
+
+/* Табличные ячейки/карточки как фокусируемые */
+[tabindex="0"]:focus-visible {
+  outline: 3px solid #0F65D1;
+  outline-offset: 2px;
+}
+
+/* Контраст текста в выделении */
+::selection {
+  background: #0F65D1;
+  color: #ffffff;
+}
+
+/* Предпочтение пользователей на снижение анимаций */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
