@@ -959,7 +959,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/im/im.service.ts`
   * **Step Dependencies**: Step 10
 
-* [ ] Step 36: Attachments validation (template | ai\_message)
+* [x] Step 36: Attachments validation (template | ai\_message)
 
   * **Task**: Проверки существования и доступа, запрет внешних URL.
   * **Files**:

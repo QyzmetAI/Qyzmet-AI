@@ -144,9 +144,18 @@ export class ImGateway implements OnGatewayConnection {
       }
     });
 
+    const attachmentsPayload = (payload.attachments ?? []).map((a) => ({
+      type: a.type,
+      templateId: a.templateId ?? null,
+      chatId: a.chatId ?? null,
+      chatMessageId: a.chatMessageId ?? null,
+    }));
+
+    await this.im.validateAttachments(user.userId, attachmentsPayload);
+
     const msg = await this.im.createMessage(
       { conversationId: payload.conversationId, senderId: user.userId, text: payload.text, clientMsgId: payload.clientMsgId },
-      (payload.attachments ?? []).map((a) => ({ type: a.type, templateId: a.templateId ?? null, chatId: a.chatId ?? null, chatMessageId: a.chatMessageId ?? null })),
+      attachmentsPayload,
     );
 
     await client.join(payload.conversationId);
@@ -168,4 +177,3 @@ export class ImGateway implements OnGatewayConnection {
     this.server.to(msg.conversationId).emit('read', { messageId: payload.messageId, userId: user.userId });
   }
 }
-

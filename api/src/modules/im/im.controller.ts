@@ -10,6 +10,7 @@ import {
   ParseUUIDPipe,
   Post,
   Req,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ImAttachmentType, ImConversation } from '@prisma/client';
@@ -20,6 +21,7 @@ import type { FastifyRequest } from 'fastify';
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthenticatedUser } from '../auth/jwt.strategy';
 import { ImService } from './im.service';
+import { AttachmentsGuard } from './attachments.guard';
 
 // Короткие DTO (RU-комменты)
 class CreateConversationDto {
@@ -108,6 +110,7 @@ export class ImController {
 
   @Post('messages')
   @HttpCode(HttpStatus.CREATED)
+  @UseGuards(AttachmentsGuard)
   async sendMessage(@Body() dto: SendMessageDto, @Req() req: AuthenticatedRequest) {
     const userId = req.user.userId;
     const isMember = await this.imService.isMember(userId, dto.conversationId);
@@ -175,4 +178,3 @@ export class ImController {
     return this.imService.listAttachments(id);
   }
 }
-
