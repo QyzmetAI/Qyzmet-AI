@@ -1202,7 +1202,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## DevOps & CI/CD
 
-* [ ] Step 59: CI — build, lint, tests, security scans, Trivy
+* [x] Step 59: CI — build, lint, tests, security scans, Trivy
 
   * **Task**: Расширить CI для образов, миграций, Trivy, SBOM.
   * **Files**:
@@ -1211,7 +1211,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `infra/trivy/config.yaml`
   * **Step Dependencies**: Step 2
 
-* [ ] Step 60: CD pipeline (manual)
+* [x] Step 60: CD pipeline (manual)
 
   * **Task**: Джоб на деплой: `docker compose pull && up -d`, миграции, рестарт systemd.
   * **Files**:
@@ -1222,7 +1222,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Seed Data & Demos
 
-* [ ] Step 61: Seeders (mock ECP/Aitu, tips, templates, cases, IM demo)
+* [x] Step 61: Seeders (mock ECP/Aitu, tips, templates, cases, IM demo)
 
   * **Task**: Скрипты наполнения.
   * **Files**:
@@ -1233,7 +1233,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Runbooks & Docs
 
-* [ ] Step 62: Runbooks (backups/restore, keys, rotation)
+* [x] Step 62: Runbooks (backups/restore, keys, rotation)
 
   * **Task**: Документация эксплуатации, аварийные процедуры.
   * **Files**:
