@@ -13,15 +13,14 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-[ ] Step 35: IM REST + WS gateway
+[ ] Step 37: Read receipts + unread counters (SQL)
 
-  * **Task**: Socket.IO gateway (`/im`), JWT handshake, события send/read/typing; REST CRUD.
+  * **Task**: UPSERT квитанций, запросы unread; конкуренты/гонки.
   * **Files**:
 
-    * `api/src/modules/im/im.gateway.ts`
-    * `api/src/modules/im/im.controller.ts`
-    * `api/src/modules/im/im.service.ts`
-  * **Step Dependencies**: Step 10
+    * `api/src/modules/im/read-receipts.service.ts`
+    * `api/src/modules/im/im.controller.ts` (unread endpoint)
+  * **Step Dependencies**: Step 35
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).

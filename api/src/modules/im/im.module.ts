@@ -11,11 +11,12 @@ import { ImGateway } from './im.gateway';
 import { ImRepository } from './im.repository';
 import { ImService } from './im.service';
 import { AttachmentsGuard } from './attachments.guard';
+import { ReadReceiptsService } from './read-receipts.service';
 
 @Module({
   imports: [PrismaModule, AppConfigModule, AuthModule, UsersModule, ChatsModule, TemplatesModule],
   controllers: [ImController],
-  providers: [ImService, ImRepository, ImGateway, AttachmentsGuard],
+  providers: [ImService, ImRepository, ImGateway, AttachmentsGuard, ReadReceiptsService],
   exports: [ImService],
 })
 export class ImModule {}

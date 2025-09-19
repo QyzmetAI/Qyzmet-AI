@@ -21,6 +21,7 @@ import type { FastifyRequest } from 'fastify';
 import { Roles } from '../../common/decorators/roles.decorator';
 import type { AuthenticatedUser } from '../auth/jwt.strategy';
 import { ImService } from './im.service';
+import { ReadReceiptsService } from './read-receipts.service';
 import { AttachmentsGuard } from './attachments.guard';
 
 // Короткие DTO (RU-комменты)
@@ -85,7 +86,10 @@ interface AuthenticatedRequest extends FastifyRequest {
 @Roles('employee', 'supervisor', 'admin')
 @Controller({ path: 'im', version: '1' })
 export class ImController {
-  constructor(private readonly imService: ImService) {}
+  constructor(
+    private readonly imService: ImService,
+    private readonly readReceipts: ReadReceiptsService,
+  ) {}
 
   @Post('conversations')
   @HttpCode(HttpStatus.CREATED)
@@ -176,5 +180,13 @@ export class ImController {
     }
 
     return this.imService.listAttachments(id);
+  }
+
+  @Get('unread')
+  async getUnread(@Req() req: AuthenticatedRequest) {
+    const userId = req.user.userId;
+    // Минимальная телеметрия
+    const items = await this.readReceipts.getUnreadCounters(userId);
+    return { items };
   }
 }

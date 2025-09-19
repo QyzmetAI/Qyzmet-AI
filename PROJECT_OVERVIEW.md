@@ -968,7 +968,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/im/im.service.ts` (валидация)
   * **Step Dependencies**: Step 35
 
-* [ ] Step 37: Read receipts + unread counters (SQL)
+* [x] Step 37: Read receipts + unread counters (SQL)
 
   * **Task**: UPSERT квитанций, запросы unread; конкуренты/гонки.
   * **Files**:
