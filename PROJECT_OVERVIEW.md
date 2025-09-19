@@ -1131,7 +1131,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Performance & Reliability
 
-* [ ] Step 52: p95 budgets & graceful shutdown
+* [x] Step 52: p95 budgets & graceful shutdown
 
   * **Task**: Замеры p95 (исключая модель), корректное завершение HTTP/WS, авто‑reconnect.
   * **Files**:

@@ -83,6 +83,12 @@ const bindLifecycle = (socket: Socket) => {
   socket.io.on("reconnect", () => {
     setWsState({ status: "connected", reconnectIn: null, lastError: null });
   });
+  
+  // фиксируем ошибки реконнекта
+  socket.io.on("reconnect_error", (err) => {
+    const message = typeof err === "string" ? err : (err as any)?.message ?? "reconnect_error";
+    setWsState({ status: "error", reconnectIn: null, lastError: message });
+  });
 };
 
 export const initWsClient = (options: CreateWsClientOptions = {}) => {
@@ -111,8 +117,11 @@ export const initWsClient = (options: CreateWsClientOptions = {}) => {
     autoConnect: false,
     withCredentials: true,
     reconnectionAttempts: Infinity,
+    // экспоненциальный backoff + джиттер
     reconnectionDelay: 1000,
     reconnectionDelayMax: 10_000,
+    randomizationFactor: 0.2,
+    timeout: 10_000,
     ...options.socketOptions,
   });
 
