@@ -245,14 +245,16 @@ export default function LibraryPage(): JSX.Element {
           copy={copy}
         />
       ) : (
-        <CanvasList language={language} copy={copy} />
-        <section className="hidden flex flex-col items-center justify-center gap-4 rounded-2xl border border-border-subtle bg-white px-10 py-20 text-center shadow-sm">
+        <>
+          <CanvasList language={language} copy={copy} />
+          <section className="hidden flex flex-col items-center justify-center gap-4 rounded-2xl border border-border-subtle bg-white px-10 py-20 text-center shadow-sm">
           <span className="text-5xl" aria-hidden>
             🗂️
           </span>
           <h2 className="text-xl font-semibold text-text-primary">{translate("canvases.placeholderTitle", copy.canvases.placeholderTitle)}</h2>
           <p className="max-w-xl text-sm text-text-secondary">{translate("canvases.placeholderBody", copy.canvases.placeholderBody)}</p>
-        </section>
+          </section>
+        </>
       )}
     </main>
   );

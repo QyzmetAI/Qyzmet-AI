@@ -1011,7 +1011,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/journal/reminders.cron.ts`
   * **Step Dependencies**: Step 11
 
-* [ ] Step 41: Journal UI (3‑панельный)
+* [x] Step 41: Journal UI (3‑панельный)
 
   * **Task**: Левый список, центр — сводка кейса, справа — быстрые действия.
   * **Files**:

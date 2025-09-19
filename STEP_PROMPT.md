@@ -13,16 +13,15 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 40: Cases & Tasks backend
+* [ ] Step 41: Journal UI (3‑панельный)
 
-  * **Task**: CRUD, статусы, приоритет, напоминания (cron), soft‑delete.
+  * **Task**: Левый список, центр — сводка кейса, справа — быстрые действия.
   * **Files**:
 
-    * `api/src/modules/journal/journal.module.ts`
-    * `api/src/modules/journal/cases.controller.ts`
-    * `api/src/modules/journal/tasks.controller.ts`
-    * `api/src/modules/journal/reminders.cron.ts`
-  * **Step Dependencies**: Step 11
+    * `web/app/journal/page.tsx`
+    * `web/features/journal/CasePane.tsx`
+    * `web/features/journal/TaskList.tsx`
+  * **Step Dependencies**: Step 40
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
