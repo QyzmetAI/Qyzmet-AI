@@ -4,8 +4,8 @@ import { Session, User, UserRole } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
 import Redis from 'ioredis';
 
-import { AppConfigService } from '../../config/config.module';
-import { UsersService } from '../users/users.service';
+import type { AppConfigService } from '../../config/config.module';
+import type { UsersService } from '../users/users.service';
 
 const ACCESS_REVOKED_PREFIX = 'auth:revoked:access:';
 const REFRESH_REVOKED_PREFIX = 'auth:revoked:refresh:';

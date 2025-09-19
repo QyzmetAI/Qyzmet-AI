@@ -1,9 +1,9 @@
-import { Injectable, LockedException, Logger, TooManyRequestsException, UnauthorizedException } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException, HttpException, HttpStatus } from '@nestjs/common';
 import { User } from '@prisma/client';
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
-import { UsersService } from '../users/users.service';
+import type { UsersService } from '../users/users.service';
 import { assertPasswordPolicy } from './password.policy';
 
 const scrypt = promisify(scryptCallback);
@@ -59,7 +59,8 @@ export class AuthService {
 
     if (user?.lockedUntil && user.lockedUntil.getTime() > now) {
       const retryAfter = Math.ceil((user.lockedUntil.getTime() - now) / 1000);
-      throw new LockedException({ message: 'Учетная запись временно заблокирована', retry_after: retryAfter });
+      // 423 (Locked) может отсутствовать в типах HttpStatus — используем число напрямую
+      throw new HttpException({ message: 'Учетная запись временно заблокирована', retry_after: retryAfter }, 423);
     }
 
     if (!user || !user.passwordHash) {
@@ -96,7 +97,7 @@ export class AuthService {
 
     if (current.count >= RATE_LIMIT_MAX_ATTEMPTS) {
       const retryAfter = Math.ceil((current.resetAt - now) / 1000);
-      throw new TooManyRequestsException({ message: 'Слишком много попыток, повторите позже', retry_after: retryAfter });
+      throw new HttpException({ message: 'Слишком много попыток, повторите позже', retry_after: retryAfter }, HttpStatus.TOO_MANY_REQUESTS);
     }
 
     current.count += 1;

@@ -13,15 +13,14 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 51: Web hardening + A11y checks
+* [ ] Step 54: Unit tests — Auth & LLM validators
 
-  * **Task**: CSP, keyboard навигация, контраст AA, фокусы.
+  * **Task**: Тесты блокировок/ротации/JSON schema/lang mismatch.
   * **Files**:
 
-    * `web/middleware.ts` (CSP)
-    * `web/styles/a11y.css`
-    * `web/components/A11yHelpers.tsx`
-  * **Step Dependencies**: Step 12
+    * `api/src/modules/auth/__tests__/auth.spec.ts`
+    * `api/src/modules/llm/__tests__/validators.spec.ts`
+  * **Step Dependencies**: Step 18, Step 27
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).

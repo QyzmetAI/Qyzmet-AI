@@ -1154,7 +1154,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `tests/zap/baseline.yaml`
   * **Step Dependencies**: Step 2
 
-* [ ] Step 54: Unit tests — Auth & LLM validators
+* [x] Step 54: Unit tests — Auth & LLM validators
 
   * **Task**: Тесты блокировок/ротации/JSON schema/lang mismatch.
   * **Files**:
