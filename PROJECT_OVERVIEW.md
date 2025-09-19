@@ -1054,7 +1054,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `web/features/admin/UserTable.tsx`
   * **Step Dependencies**: Step 19
 
-* [ ] Step 45: Template Manager (Markdown+YAML, versions)
+* [x] Step 45: Template Manager (Markdown+YAML, versions)
 
   * **Task**: Редактор, предпросмотр, публикация.
   * **Files**:
