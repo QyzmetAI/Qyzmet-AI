@@ -1,4 +1,4 @@
-name: CI Skeleton
+name: CI
 
 on:
   push:
@@ -9,12 +9,9 @@ on:
       - main
 
 jobs:
-  build-test:
-    name: ${{ matrix.project }}
+  node-ci:
+    name: Lint · Typecheck · Build · Test
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        project: [web, api, model]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -33,14 +30,153 @@ jobs:
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
 
-      - name: Build ${{ matrix.project }}
-        run: echo "TODO build ${{ matrix.project }}"
+      - name: Lint (all workspaces)
+        run: pnpm -w lint
 
-      - name: Lint ${{ matrix.project }}
-        run: echo "TODO lint ${{ matrix.project }}"
+      - name: Typecheck (all workspaces)
+        run: pnpm -w typecheck
 
-      - name: Typecheck ${{ matrix.project }}
-        run: echo "TODO typecheck ${{ matrix.project }}"
+      - name: Build (all workspaces)
+        run: pnpm -w build
 
-      - name: Test ${{ matrix.project }}
-        run: echo "TODO test ${{ matrix.project }}"
+      - name: Test (all workspaces)
+        run: pnpm -w test
+
+  api-migrate:
+    name: Prisma Migrate (deploy)
+    runs-on: ubuntu-latest
+    needs: node-ci
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres" 
+          --health-interval=10s 
+          --health-timeout=5s 
+          --health-retries=5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres?schema=public
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PNPM
+        uses: pnpm/action-setup@v3
+        with:
+          version: 8
+
+      - name: Use Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm --filter @qyzmet/api prisma generate
+
+      - name: Apply migrations (deploy)
+        run: pnpm --filter @qyzmet/api prisma migrate deploy
+
+  model-tests:
+    name: Model tests (Python)
+    runs-on: ubuntu-latest
+    needs: node-ci
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        working-directory: model
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run unit tests
+        working-directory: model
+        run: python -m unittest discover -v
+
+  docker-trivy:
+    name: Build images · Trivy scan · SBOM
+    runs-on: ubuntu-latest
+    needs: [node-ci]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build API image
+        run: docker build -t qyzmet-api:ci ./api
+
+      - name: Build Model image
+        run: docker build -t qyzmet-model:ci ./model
+
+      - name: Build Export image
+        run: docker build -t qyzmet-export:ci ./infra/export
+
+      - name: Trivy scan API image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: qyzmet-api:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
+          scanners: 'vuln'
+          timeout: 10m
+
+      - name: Trivy scan Model image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: qyzmet-model:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
+          scanners: 'vuln'
+          timeout: 10m
+
+      - name: Trivy scan Export image
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: image
+          image-ref: qyzmet-export:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
+          severity: 'HIGH,CRITICAL'
+          scanners: 'vuln'
+          timeout: 10m
+
+      - name: Generate SBOM (SPDX JSON)
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Upload SBOM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-spdx
+          path: sbom.spdx.json

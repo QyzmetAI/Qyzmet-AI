@@ -1,0 +1,18 @@
+# Минимальная конфигурация Trivy (vulnerability scan)
+version: "2"
+vulnerability:
+  # Сканируем ОС и библиотеки приложений
+  types:
+    - os
+    - library
+  # Репортим только High/Critical, не валим билд на нефиксированных
+  severity:
+    - HIGH
+    - CRITICAL
+  ignore-unfixed: true
+misconfiguration:
+  # Отключаем для данного шага (нет IaC в образах)
+  scanners: []
+secret:
+  # Секреты не сканируем в этом шаге CI
+  enabled: false

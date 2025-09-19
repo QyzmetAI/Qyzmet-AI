@@ -13,14 +13,14 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 58: Load tests (k6) + p95 gate
+* [ ] Step 59: CI — build, lint, tests, security scans, Trivy
 
-  * **Task**: IM 1k concurrent; чат p95<2s (без модели).
+  * **Task**: Расширить CI для образов, миграций, Trivy, SBOM.
   * **Files**:
 
-    * `tests/k6/chat_load.js`
-    * `tests/k6/thresholds.json`
-  * **Step Dependencies**: Step 52
+    * `.github/workflows/ci.yml` (обновить)
+    * `infra/trivy/config.yaml`
+  * **Step Dependencies**: Step 2
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
