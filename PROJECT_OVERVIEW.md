@@ -1191,7 +1191,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `model/tests/contract.test.py`
   * **Step Dependencies**: Step 26, Step 28
 
-* [ ] Step 58: Load tests (k6) + p95 gate
+* [x] Step 58: Load tests (k6) + p95 gate
 
   * **Task**: IM 1k concurrent; чат p95<2s (без модели).
   * **Files**:

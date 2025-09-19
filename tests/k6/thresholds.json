@@ -1,0 +1,9 @@
+{
+  "thresholds": {
+    "http_req_duration{group:::chat}": ["p(95)<2000"],
+    "http_req_duration{group:::im}": ["p(95)<2000"],
+    "checks": ["rate>0.99"]
+  },
+  "notes": "Используется для CI/скриптов: p95 <2s по группам chat/im. В k6 можно прокидывать через --thresholds либо задать в скриптах."
+}
+

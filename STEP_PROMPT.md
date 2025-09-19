@@ -13,14 +13,14 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 56: Frontend E2E (Playwright)
+* [ ] Step 58: Load tests (k6) + p95 gate
 
-  * **Task**: Логин, RU/KZ, лимит 10, IM realtime, deep‑links.
+  * **Task**: IM 1k concurrent; чат p95<2s (без модели).
   * **Files**:
 
-    * `web/tests/e2e/auth.spec.ts`
-    * `web/tests/e2e/chat-im.spec.ts`
-  * **Step Dependencies**: Step 29, Step 38
+    * `tests/k6/chat_load.js`
+    * `tests/k6/thresholds.json`
+  * **Step Dependencies**: Step 52
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
