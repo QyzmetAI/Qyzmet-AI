@@ -1163,7 +1163,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/llm/__tests__/validators.spec.ts`
   * **Step Dependencies**: Step 18, Step 27
 
-* [ ] Step 55: Integration (Nest E2E) — chats/export
+* [x] Step 55: Integration (Nest E2E) — chats/export
 
   * **Task**: E2E `/api/llm/ask` (валид/невалид/репромпт/лимит), экспорт DOCX→PDF smoke.
   * **Files**:

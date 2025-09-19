@@ -13,14 +13,14 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 54: Unit tests — Auth & LLM validators
+* [ ] Step 55: Integration (Nest E2E) — chats/export
 
-  * **Task**: Тесты блокировок/ротации/JSON schema/lang mismatch.
+  * **Task**: E2E `/api/llm/ask` (валид/невалид/репромпт/лимит), экспорт DOCX→PDF smoke.
   * **Files**:
 
-    * `api/src/modules/auth/__tests__/auth.spec.ts`
-    * `api/src/modules/llm/__tests__/validators.spec.ts`
-  * **Step Dependencies**: Step 18, Step 27
+    * `api/test/chats.e2e-spec.ts`
+    * `api/test/export.e2e-spec.ts`
+  * **Step Dependencies**: Step 28, Step 33
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).

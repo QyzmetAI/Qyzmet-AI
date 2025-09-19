@@ -15,6 +15,7 @@
     "build": "pnpm -r --parallel build"
   },
   "devDependencies": {
+    "@nestjs/testing": "^10.3.7",
     "simple-git-hooks": "^2.9.0"
   },
   "simple-git-hooks": {
