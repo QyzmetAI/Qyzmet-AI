@@ -1044,7 +1044,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Admin Console
 
-* [ ] Step 44: Users/Roles/Departments admin
+* [x] Step 44: Users/Roles/Departments admin
 
   * **Task**: CRUD, назначение ролей, смена департаментов.
   * **Files**:

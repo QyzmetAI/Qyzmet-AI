@@ -13,15 +13,15 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 43: Analytics UI + exports (PNG/CSV)
+* [ ] Step 44: Users/Roles/Departments admin
 
-  * **Task**: Графики, таблицы, экспорт PNG/CSV.
+  * **Task**: CRUD, назначение ролей, смена департаментов.
   * **Files**:
 
-    * `web/app/analytics/page.tsx`
-    * `web/features/analytics/Charts.tsx`
-    * `web/features/analytics/ExportButtons.tsx`
-  * **Step Dependencies**: Step 42
+    * `api/src/modules/admin/admin.controller.ts`
+    * `web/app/admin/users/page.tsx`
+    * `web/features/admin/UserTable.tsx`
+  * **Step Dependencies**: Step 19
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).

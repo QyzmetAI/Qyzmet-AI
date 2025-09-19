@@ -34,6 +34,44 @@ export class UsersRepository {
     });
   }
 
+  // Поиск/фильтр пользователей с пагинацией (без PII в логах)
+  async searchUsers(params: {
+    q?: string;
+    departmentId?: string;
+    role?: Prisma.EnumUserRoleFilter | User['role'];
+    skip: number;
+    take: number;
+  }): Promise<{ items: User[]; total: number }> {
+    const where: Prisma.UserWhereInput = { deletedAt: null };
+    if (params.departmentId) {
+      where.departmentId = params.departmentId;
+    }
+    if (params.role) {
+      where.role = params.role as User['role'];
+    }
+    if (params.q) {
+      const q = params.q.trim();
+      where.OR = [
+        { username: { contains: q, mode: 'insensitive' } },
+        { fullName: { contains: q, mode: 'insensitive' } },
+        { iin: { contains: q } },
+        { email: { contains: q, mode: 'insensitive' } },
+        { phone: { contains: q } },
+      ];
+    }
+
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({ where, orderBy: { fullName: 'asc' }, skip: params.skip, take: params.take }),
+      this.prisma.user.count({ where }),
+    ]);
+
+    return { items, total };
+  }
+
+  async softDeleteUser(id: string): Promise<void> {
+    await this.prisma.user.update({ where: { id }, data: { deletedAt: new Date() } });
+  }
+
   async createSession(data: Prisma.SessionUncheckedCreateInput): Promise<Session> {
     return this.prisma.session.create({ data });
   }

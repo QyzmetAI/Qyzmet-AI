@@ -190,6 +190,32 @@ export class UsersService {
     return this.usersRepository.upsertDepartment(id, data);
   }
 
+  // Поиск пользователей (админ)
+  async searchUsers(params: {
+    q?: string;
+    departmentId?: string;
+    role?: UserRole;
+    page: number;
+    pageSize: number;
+  }): Promise<{ items: User[]; total: number }> {
+    const page = Math.max(1, params.page);
+    const size = Math.min(100, Math.max(1, params.pageSize));
+    const skip = (page - 1) * size;
+
+    return this.usersRepository.searchUsers({
+      q: params.q,
+      departmentId: params.departmentId,
+      role: params.role,
+      skip,
+      take: size,
+    });
+  }
+
+  // Мягкое удаление пользователя
+  async softDeleteUser(id: string): Promise<void> {
+    await this.usersRepository.softDeleteUser(id);
+  }
+
   private normalizeIin(raw: string): string {
     const digits = raw.replace(/\D/g, '');
 

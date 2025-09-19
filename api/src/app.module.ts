@@ -17,9 +17,10 @@ import { ImModule } from './modules/im/im.module';
 import { JournalModule } from './modules/journal/journal.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { HealthController } from './health/health.controller';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule, CanvasModule, FilesModule, ImModule, JournalModule, AnalyticsModule],
+  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule, CanvasModule, FilesModule, ImModule, JournalModule, AnalyticsModule, AdminModule],
   controllers: [HealthController],
   providers: [
     {
