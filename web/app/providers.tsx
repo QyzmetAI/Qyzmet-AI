@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { I18nextProvider } from "react-i18next";
 
 import { createI18nClient, FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES, type AppLanguage } from "@qyzmet/i18n";
+import { initWebTelemetry } from "../lib/telemetry"; // легкая инициализация OTEL
 
 const STORAGE_KEY = "qyzmet:language";
 
@@ -51,6 +52,9 @@ export function I18nProvider({ children }: PropsWithChildren): JSX.Element {
   const [language, setLanguageState] = useState<AppLanguage>(FALLBACK_LANGUAGE);
 
   useEffect(() => {
+    // Запуск клиентской телеметрии (не падает при отсутствии пакетов)
+    void initWebTelemetry();
+
     const stored = readStoredLanguage();
 
     if (stored) {

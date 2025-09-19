@@ -15,6 +15,14 @@ INFER_TIMEOUT_SECONDS = 55.0
 
 app = FastAPI(title="QyzmetAI Model Sidecar", version="0.1.0")
 
+# Телеметрия (не падает при отсутствии зависимостей)
+try:
+    from telemetry import setup as telemetry_setup
+
+    telemetry_setup(app)
+except Exception:
+    pass
+
 
 class TemplateSpec(BaseModel):
     front_matter: Optional[Dict[str, Any]] = None

@@ -13,14 +13,15 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 48: Search UI
+* [ ] Step 49: OTEL traces + Prom metrics + Loki logs
 
-  * **Task**: Единая выдача с типами, фильтрами, переходами.
+  * **Task**: нтеграция OTEL SDK в API/Model/Web, базовые метрики, корреляция запросов.
   * **Files**:
 
-    * `web/app/search/page.tsx`
-    * `web/features/search/ResultList.tsx`
-  * **Step Dependencies**: Step 47
+    * `api/src/telemetry/otel.ts`
+    * `model/telemetry.py`
+    * `web/lib/telemetry.ts`
+  * **Step Dependencies**: Step 3
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).

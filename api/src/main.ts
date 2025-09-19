@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import './telemetry/otel'; // телеметрия (безопасная инициализация)
 
 import { Logger, ValidationPipe, VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -66,6 +67,20 @@ async function bootstrap() {
     SwaggerModule.setup('docs', app, document, {
       jsonDocumentUrl: 'docs/json',
     });
+  }
+
+  // /metrics для Prometheus (динамический импорт, чтобы не падать без зависимостей)
+  try {
+    const fastify = app.getHttpAdapter().getInstance();
+    const prom = await import('prom-client');
+    prom.collectDefaultMetrics({ prefix: 'qyzmet_api_' });
+
+    fastify.get('/metrics', async (_req: any, reply: any) => {
+      reply.header('Content-Type', prom.register.contentType);
+      return prom.register.metrics();
+    });
+  } catch {
+    // prom-client не установлен — метрики отключены
   }
 
   const port = config.port;

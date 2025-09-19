@@ -1096,7 +1096,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Observability & Telemetry
 
-* [ ] Step 49: OTEL traces + Prom metrics + Loki logs
+* [x] Step 49: OTEL traces + Prom metrics + Loki logs
 
   * **Task**: нтеграция OTEL SDK в API/Model/Web, базовые метрики, корреляция запросов.
   * **Files**:
