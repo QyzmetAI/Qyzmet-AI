@@ -11,6 +11,7 @@ import {
   Post,
   Req,
   UseGuards,
+  Logger,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ImAttachmentType, ImConversation } from '@prisma/client';
@@ -90,6 +91,7 @@ export class ImController {
     private readonly imService: ImService,
     private readonly readReceipts: ReadReceiptsService,
   ) {}
+  private readonly logger = new Logger(ImController.name);
 
   @Post('conversations')
   @HttpCode(HttpStatus.CREATED)
@@ -185,8 +187,9 @@ export class ImController {
   @Get('unread')
   async getUnread(@Req() req: AuthenticatedRequest) {
     const userId = req.user.userId;
-    // Минимальная телеметрия
     const items = await this.readReceipts.getUnreadCounters(userId);
+    // Минимальная телеметрия
+    this.logger.debug(`im.unread user=${userId} conversations=${items.length}`);
     return { items };
   }
 }
