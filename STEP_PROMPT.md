@@ -13,15 +13,15 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 44: Users/Roles/Departments admin
+* [ ] Step 47: Unified FTS backend
 
-  * **Task**: CRUD, назначение ролей, смена департаментов.
+  * **Task**: CTE по источникам, `ts_rank` веса, пагинация, фильтры.
   * **Files**:
 
-    * `api/src/modules/admin/admin.controller.ts`
-    * `web/app/admin/users/page.tsx`
-    * `web/features/admin/UserTable.tsx`
-  * **Step Dependencies**: Step 19
+    * `api/src/modules/search/search.controller.ts`
+    * `api/src/modules/search/search.service.ts`
+    * `api/prisma/migrations/*/search_views.sql`
+  * **Step Dependencies**: Step 11
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).

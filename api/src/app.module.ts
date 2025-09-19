@@ -16,11 +16,12 @@ import { FilesModule } from './modules/files/files.module';
 import { ImModule } from './modules/im/im.module';
 import { JournalModule } from './modules/journal/journal.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
+import { SearchModule } from './modules/search/search.module';
 import { HealthController } from './health/health.controller';
 import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule, CanvasModule, FilesModule, ImModule, JournalModule, AnalyticsModule, AdminModule],
+  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule, CanvasModule, FilesModule, ImModule, JournalModule, AnalyticsModule, AdminModule, SearchModule],
   controllers: [HealthController],
   providers: [
     {
