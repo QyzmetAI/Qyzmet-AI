@@ -927,7 +927,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `api/src/modules/canvas/canvas.controller.ts`
   * **Step Dependencies**: Step 31
 
-* [ ] Step 33: PDF via LO headless + AV scan + MinIO
+* [x] Step 33: PDF via LO headless + AV scan + MinIO
 
   * **Task**: РљРѕРЅРІРµСЂС‚Р°С†РёСЏ DOCXв†’PDF, `clamdscan`, Р·Р°РіСЂСѓР·РєР° РІ MinIO (SSE), С„Р°Р№Р»вЂ‘РїРѕР»РёС‚РёРєР° РёРјРµРЅРё.
   * **Files**:
