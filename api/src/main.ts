@@ -7,13 +7,12 @@ import {
   FastifyAdapter,
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
-import helmet from '@fastify/helmet';
-import cors from '@fastify/cors';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 import { AppModule } from './app.module';
 import { AppConfigService } from './config/config.module';
 import { PrismaService } from './db/prisma.service';
+import { registerSecurity } from './common/security/headers';
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -27,22 +26,7 @@ async function bootstrap() {
   const prismaService = app.get(PrismaService);
   await prismaService.enableShutdownHooks(app);
 
-  await app.register(helmet, { crossOriginEmbedderPolicy: false });
-  await app.register(cors, {
-    origin: (origin, callback) => {
-      if (!origin) {
-        return callback(null, true);
-      }
-
-      if (config.corsOrigins.length === 0 || config.corsOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-
-      logger.warn(`CORS blocked for origin: ${origin}`);
-      return callback(new Error('Origin not allowed'), false);
-    },
-    credentials: true,
-  });
+  await registerSecurity(app, config, logger);
 
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 

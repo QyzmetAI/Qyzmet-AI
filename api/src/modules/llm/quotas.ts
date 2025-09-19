@@ -55,6 +55,36 @@ export class LlmQuotaService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  // Получить текущее состояние квот без увеличения счётчиков
+  async getSnapshot(userId: string): Promise<QuotaSnapshot> {
+    const now = new Date();
+    const minuteWindow = Math.floor(now.getTime() / 60000);
+    const minuteKey = `${MINUTE_PREFIX}${userId}:${minuteWindow}`;
+    const dayKey = `${DAILY_PREFIX}${userId}:${this.formatDay(now)}`;
+
+    const res = await this.redis
+      .multi()
+      .get(minuteKey)
+      .ttl(minuteKey)
+      .get(dayKey)
+      .ttl(dayKey)
+      .exec();
+
+    const minuteCount = Number(res?.[0]?.[1] ?? 0);
+    const minuteTtl = this.normalizeTtl(res?.[1]?.[1], 60);
+    const dailyCount = Number(res?.[2]?.[1] ?? 0);
+    const dailyTtl = this.normalizeTtl(res?.[3]?.[1], this.secondsUntilEndOfDay(now));
+
+    return {
+      minuteCount,
+      minuteLimit: MINUTE_LIMIT,
+      minuteTtl,
+      dailyCount,
+      dailyLimit: DAILY_LIMIT,
+      dailyTtl,
+    };
+  }
+
   async consume(userId: string): Promise<QuotaSnapshot> {
     if (!userId) {
       throw new ServiceUnavailableException('Недоступно значение пользователя для квот');

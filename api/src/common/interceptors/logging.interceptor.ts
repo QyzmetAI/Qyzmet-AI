@@ -10,6 +10,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 
 import { REQUEST_ID_HEADER } from '../constants';
+import { maskUrl } from '../logging/pii-mask';
 
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
@@ -22,7 +23,8 @@ export class LoggingInterceptor implements NestInterceptor {
     const requestId = headers[REQUEST_ID_HEADER] ?? '-';
     const startedAt = Date.now();
     const safeMethod = method?.toUpperCase() ?? 'UNKNOWN';
-    const safeUrl = typeof url === 'string' ? url : '-';
+    const rawUrl = typeof url === 'string' ? url : '-';
+    const safeUrl = maskUrl(rawUrl); // маскируем ПДн в пути/квери
 
     return next.handle().pipe(
       tap(() => {

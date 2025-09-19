@@ -1108,7 +1108,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Security & Compliance
 
-* [ ] Step 50: PII masking, headers, CORS, rate limits/quotas
+* [x] Step 50: PII masking, headers, CORS, rate limits/quotas
 
   * **Task**: Маскирование Н/почты/тел., secure headers, лимиты для LLM/IM.
   * **Files**:

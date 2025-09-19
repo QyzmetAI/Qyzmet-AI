@@ -24,6 +24,7 @@ import type { AuthenticatedUser } from '../auth/jwt.strategy';
 import { ImService } from './im.service';
 import { ReadReceiptsService } from './read-receipts.service';
 import { AttachmentsGuard } from './attachments.guard';
+import { ImRateLimitGuard } from './rate-limit.guard';
 
 // Короткие DTO (RU-комменты)
 class CreateConversationDto {
@@ -116,7 +117,7 @@ export class ImController {
 
   @Post('messages')
   @HttpCode(HttpStatus.CREATED)
-  @UseGuards(AttachmentsGuard)
+  @UseGuards(AttachmentsGuard, ImRateLimitGuard)
   async sendMessage(@Body() dto: SendMessageDto, @Req() req: AuthenticatedRequest) {
     const userId = req.user.userId;
     const isMember = await this.imService.isMember(userId, dto.conversationId);
