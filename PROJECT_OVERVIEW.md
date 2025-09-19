@@ -1023,7 +1023,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Analytics
 
-* [ ] Step 42: Analytics backend summary
+* [x] Step 42: Analytics backend summary
 
   * **Task**: `GET /api/analytics/summary?from&to`, агрегации (totals, per‑employee, complaints, IM).
   * **Files**:
@@ -1032,7 +1032,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/analytics/analytics.service.ts`
   * **Step Dependencies**: Step 11
 
-* [ ] Step 43: Analytics UI + exports (PNG/CSV)
+* [x] Step 43: Analytics UI + exports (PNG/CSV)
 
   * **Task**: Графики, таблицы, экспорт PNG/CSV.
   * **Files**:

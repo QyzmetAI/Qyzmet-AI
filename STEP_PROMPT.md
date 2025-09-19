@@ -13,15 +13,15 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 41: Journal UI (3‑панельный)
+* [ ] Step 43: Analytics UI + exports (PNG/CSV)
 
-  * **Task**: Левый список, центр — сводка кейса, справа — быстрые действия.
+  * **Task**: Графики, таблицы, экспорт PNG/CSV.
   * **Files**:
 
-    * `web/app/journal/page.tsx`
-    * `web/features/journal/CasePane.tsx`
-    * `web/features/journal/TaskList.tsx`
-  * **Step Dependencies**: Step 40
+    * `web/app/analytics/page.tsx`
+    * `web/features/analytics/Charts.tsx`
+    * `web/features/analytics/ExportButtons.tsx`
+  * **Step Dependencies**: Step 42
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
