@@ -4,7 +4,7 @@ READ FIRST
 
 * This is the single source of truth for GPTвЂ‘5 Codex.
 * You will paste the full Technical Specification and the Implementation Plan here.
-* After each successful step, Codex MUST tick the corresponding checkbox in this file by returning a patch (see "Structured Output в†’ update\_plan\_patch").
+* After each successful step, Codex MUST tick the corresponding checkbox in this file by returning a patch (see "Structured Output РІвЂ ' update\_plan\_patch").
 * Hard limits: atomic change в‰¤ 20 files per step; short Russian comments only; no architecture rewrites or dependency bumps unless explicitly requested.
 
 1. Project Snapshot (constant context)
@@ -131,8 +131,8 @@ READ FIRST
 
 * Library of templates (RU/KZ pairs), status: Draft/Published/Archived; versioning.
 * **TemplateSpec (Markdown)** with YAML frontвЂ‘matter (`tone`, `voice`, `audience`, `required_sections[]`, `closing_formula`, `signature_block`, `bullets_style`, `citations_required`, `max_length`, `banned_phrases[]`, `placeholders[]` like `{{full_name}}`).
-* "**Generate**" в†’ opens chat with TemplateSpec injected into the prompt.
-* "**Download blank**" в†’ DOCX with the style pack for manual fill.
+* "**Generate**" РІвЂ ' opens chat with TemplateSpec injected into the prompt.
+* "**Download blank**" РІвЂ ' DOCX with the style pack for manual fill.
 * **Preview (dryвЂ‘run)** before publish; render preview in Canvas.
 * **Tone & language control**: System rules enforce official style and chosen RU/KZ; backend validates language/structure.
 * (Phase 2) Wizard for placeholder fill with validation.
@@ -232,14 +232,14 @@ READ FIRST
 * **API (v1, concise):**
 
   * `POST /api/llm/ask` РІвЂ ' `{ chatId, templateId?, prompt, lang, mentorMode? }` РІвЂ ' `{ messageId, answer_markdown, citations[] }`
-  * `POST /api/chats` Р’В· `GET /api/chats/:id/messages` Р’В· `POST /api/chats/:id/messages` (enforce **10 user messages**)
+  * `POST /api/chats` Р 'Р’В· `GET /api/chats/:id/messages` Р 'Р’В· `POST /api/chats/:id/messages` (enforce **10 user messages**)
   * `POST /api/canvas/export` в†’ DOCX/PDF (в‰¤вЂЇ50вЂЇMB)
   * `GET /api/analytics/summary?from&to`
-  * `POST /api/templates` (CRUD, admin) Р’В· `POST /api/admin/tips` (CRUD)
+  * `POST /api/templates` (CRUD, admin) Р 'Р’В· `POST /api/admin/tips` (CRUD)
   * **IM (inвЂ‘app messaging):**
 
     * `GET /api/im/conversations` В· `POST /api/im/conversations` (create 1вЂ‘1 / group)
-    * `GET /api/im/conversations/:id/messages` Р’В· `POST /api/im/conversations/:id/messages`
+    * `GET /api/im/conversations/:id/messages` Р 'Р’В· `POST /api/im/conversations/:id/messages`
       **Body:** `{ text, attachments?: [{ type: 'template'|'ai_message', templateId? , chatId?, messageId? }] }`
     * `POST /api/im/messages/:id/read`
 * **DB (highвЂ‘level):** Users, Roles, Departments, Chats, ChatMessages, Templates, TemplateSpecs, Tips, **IMConversations**, **IMMemberships**, **IMMessages**, **IMAttachments**, Canvases, Cases, Tasks, Citations, AuditLogs, Files, AnalyticsSnapshots.
@@ -908,7 +908,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 
 ## Canvas & Export
 
-* [ ] Step 31: Canvas editor (TipTap/ProseMirror)
+* [x] Step 31: Canvas editor (TipTap/ProseMirror)
 
   * **Task**: Р РµРґР°РєС‚РёСЂРѕРІР°РЅРёРµ С‚РѕР»СЊРєРѕ AIвЂ‘С‚РµРєСЃС‚Р°, РјР°СЂРєРµСЂС‹/СЃС‚РёР»Рё.
   * **Files**:
@@ -917,7 +917,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `web/features/canvas/Editor.tsx`
   * **Step Dependencies**: Step 29
 
-* [ ] Step 32: DOCX export (docx/docxtemplater + style pack)
+* [x] Step 32: DOCX export (docx/docxtemplater + style pack)
 
   * **Task**: РЎРµСЂРІРµСЂРЅС‹Р№ СЂРµРЅРґРµСЂ Markdownв†’DOCX, СЃС‚РёР»Рё: Normal, H1вЂ“H3, Bullet, Number, Table, Citation, Signature.
   * **Files**:
@@ -1258,6 +1258,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 * pnpm -w build
 * prisma migrate dev / deploy (if Prisma is used)
 * docker compose up -d (if infra touched)
+
 
 
 

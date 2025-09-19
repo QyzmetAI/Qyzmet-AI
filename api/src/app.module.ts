@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+﻿import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
@@ -11,10 +11,11 @@ import { ChatsModule } from './modules/chats/chats.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { TemplatesModule } from './modules/templates/templates.module';
 import { LlmModule } from './modules/llm/llm.module';
+import { CanvasModule } from './modules/canvas/canvas.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule],
+  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule, CanvasModule],
   controllers: [HealthController],
   providers: [
     {
@@ -32,3 +33,4 @@ import { HealthController } from './health/health.controller';
   ],
 })
 export class AppModule {}
+
