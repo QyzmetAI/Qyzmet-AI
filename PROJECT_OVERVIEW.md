@@ -1,10 +1,10 @@
-QyzmetAI вЂ” Project Master (Codex SSoT)
+﻿QyzmetAI вЂ” Project Master (Codex SSoT)
 
 READ FIRST
 
 * This is the single source of truth for GPTвЂ‘5 Codex.
 * You will paste the full Technical Specification and the Implementation Plan here.
-* After each successful step, Codex MUST tick the corresponding checkbox in this file by returning a patch (see вЂњStructured Output в†’ update\_plan\_patchвЂќ).
+* After each successful step, Codex MUST tick the corresponding checkbox in this file by returning a patch (see "Structured Output в†’ update\_plan\_patch").
 * Hard limits: atomic change в‰¤ 20 files per step; short Russian comments only; no architecture rewrites or dependency bumps unless explicitly requested.
 
 1. Project Snapshot (constant context)
@@ -22,9 +22,9 @@ READ FIRST
 
 * Must pass locally: lint, typecheck, unit, e2e (smoke). No snapshot drift. Add minimal OTEL spans/metrics when touching new endpoints or WS handlers.
   Scope & safety
-* в‰¤ 20 files; keep changes strictly scoped to the step. Use short Russian comments. Enforce RBAC; validate/sanitize inputs (JSON schema, length), RU/KZ language checks; sanitize Markdown/HTML; mask PII in logs/analytics. No вЂњShareвЂќ feature; deep links internal only.
+* в‰¤ 20 files; keep changes strictly scoped to the step. Use short Russian comments. Enforce RBAC; validate/sanitize inputs (JSON schema, length), RU/KZ language checks; sanitize Markdown/HTML; mask PII in logs/analytics. No "Share" feature; deep links internal only.
   Diff & commit rules
-* Output unified diffs with repoвЂ‘relative paths (вЂњ--- a/pathвЂќ, вЂњ+++ b/pathвЂќ). Provide a single concise Russian commit message. Include migrations/tests only when required by the step. If the step would exceed the budget, stop and propose a split in notes.
+* Output unified diffs with repoвЂ‘relative paths ("--- a/path", "+++ b/path"). Provide a single concise Russian commit message. Include migrations/tests only when required by the step. If the step would exceed the budget, stop and propose a split in notes.
 
 3. Structured Output (reference format expected from step prompts)
    Codex MUST respond with a single JSON object:
@@ -32,7 +32,7 @@ READ FIRST
 * mini\_plan: 3вЂ“6 crisp bullets of what will be changed.
 * diffs: array of unified diffs (create/modify/delete) with repoвЂ‘relative paths.
 * migrations: shell commands and/or brief SQL/Prisma snippets, only if needed.
-* commands: runnable checks (e.g., вЂњpnpm -w lintвЂќ, вЂњpnpm -w typecheckвЂќ, вЂњpnpm -w testвЂќ, вЂњpnpm -w buildвЂќ).
+* commands: runnable checks (e.g., "pnpm -w lint", "pnpm -w typecheck", "pnpm -w test", "pnpm -w build").
 * tests: where to add tests + key and edge cases.
 * commit\_message: short Russian message.
 * update\_plan\_patch: unified diff that ticks the finished step in this file (Section 6.3).
@@ -45,7 +45,7 @@ READ FIRST
 * Use the STEP\_PROMPT.md template and paste:
   a) the exact plan line for the step, and
   b) a concise excerpt of the Technical Spec relevant to the step.
-* Apply diffs в†’ run commands. If red, feed build/test logs back and request a minimal fix patch. If green, apply update\_plan\_patch here to tick the checkbox.
+* Apply diffs РІвЂ ' run commands. If red, feed build/test logs back and request a minimal fix patch. If green, apply update\_plan\_patch here to tick the checkbox.
 
 5. Design & Accessibility (baseline)
 
@@ -71,7 +71,7 @@ READ FIRST
 * [x] Username/password with policy + lockout.
 * [x] **Simulated** ECP and Aitu login (capture **full name + IIN**, optional department).
 * [x] Roles: **employee / supervisor / admin**; RBAC on routes/actions.
-* [x] JWT + refresh; device/session list; вЂњlog out everywhereвЂќ.
+* [x] JWT + refresh; device/session list; "log out everywhere".
 
 ### Chat Workspace & Mentor Mode (LLM)
 
@@ -80,8 +80,8 @@ READ FIRST
 * [x] While the model works (\~1вЂЇmin), show **adminвЂ‘curated tips** (RU/KZ) with smooth animations and stage indicators.
 * [x] Actions per message: **Open in Canvas**, Archive, **Report**, Delete.
 
-  * [x] **No вЂњShareвЂќ** functionality (no internal/external links).
-* [x] **Limit:** max **10 user messages per chat**; on limit вЂ” block input and show modal **вЂњStart a new chatвЂќ** (no context carryover).
+  * [x] **No "Share"** functionality (no internal/external links).
+* [x] **Limit:** max **10 user messages per chat**; on limit вЂ” block input and show modal **"Start a new chat"** (no context carryover).
 
 ### **Internal Messaging (AITUвЂ‘like, inвЂ‘app)**
 
@@ -90,7 +90,7 @@ READ FIRST
 * [x] **Messages:** text only; emojis allowed; **no file uploads**.
 * [x] **Attachments (links only):**
 
-  * [x] **Template link** (opens Library в†’ Template).
+  * [x] **Template link** (opens Library РІвЂ ' Template).
   * [x] **AI answer link** (deepвЂ‘links to a specific AI message in Chat).
 * [x] **Deep linking:** messages can open `/#/library/templates/:id` or `/#/chats/:chatId?message=:messageId`.
 * [x] Read receipts (per user/message) and unread counters.
@@ -102,7 +102,7 @@ READ FIRST
   * [x] **SoftвЂ‘delete** for messages/conversations (admin can restore).
   * [x] PII masking in logs/analytics (IIN, eвЂ‘mail, phone, **full name**).
 * [x] Delivery: WebSocket (NestJS Gateway) for near realвЂ‘time; fallback polling.
-* [x] Mobile: dedicated **вЂњРЎРѕРѕР±С‰РµРЅРёСЏвЂќ** tab in the bottom bar; desktop: left nav item **Messages**.
+* [x] Mobile: dedicated **"РЎРѕРѕР±С‰РµРЅРёСЏ"** tab in the bottom bar; desktop: left nav item **Messages**.
 
 ### LLM Contract & Orchestration
 
@@ -131,8 +131,8 @@ READ FIRST
 
 * Library of templates (RU/KZ pairs), status: Draft/Published/Archived; versioning.
 * **TemplateSpec (Markdown)** with YAML frontвЂ‘matter (`tone`, `voice`, `audience`, `required_sections[]`, `closing_formula`, `signature_block`, `bullets_style`, `citations_required`, `max_length`, `banned_phrases[]`, `placeholders[]` like `{{full_name}}`).
-* вЂњ**Generate**вЂќ в†’ opens chat with TemplateSpec injected into the prompt.
-* вЂњ**Download blank**вЂќ в†’ DOCX with the style pack for manual fill.
+* "**Generate**" в†’ opens chat with TemplateSpec injected into the prompt.
+* "**Download blank**" в†’ DOCX with the style pack for manual fill.
 * **Preview (dryвЂ‘run)** before publish; render preview in Canvas.
 * **Tone & language control**: System rules enforce official style and chosen RU/KZ; backend validates language/structure.
 * (Phase 2) Wizard for placeholder fill with validation.
@@ -157,7 +157,7 @@ READ FIRST
 ### Analytics (Minimal)
 
 * Global **total requests**; **perвЂ‘employee** breakdown; time filters; PNG/CSV export.
-* **Complaints rate** from вЂњReportвЂќ flags.
+* **Complaints rate** from "Report" flags.
 * IM analytics: #conversations, #messages, messages/user (aggregated).
 
 ### Journal (Cases & Tasks)
@@ -216,7 +216,7 @@ READ FIRST
 
 * **Light theme only**; modern minimalist; cardвЂ‘based; large buttons; rounded corners; subtle shadows.
 * **Design System:** TailwindCSS + Headless UI + Framer Motion; custom \~24 icons (nonвЂ‘stock).
-* **Responsive:** Desktop в‰Ґ1280вЂЇpx; Tablet 768вЂ“1279вЂЇpx; Mobile в‰¤767вЂЇpx with bottom tabвЂ‘bar (**includes вЂњРЎРѕРѕР±С‰РµРЅРёСЏвЂќ**).
+* **Responsive:** Desktop в‰Ґ1280вЂЇpx; Tablet 768вЂ“1279вЂЇpx; Mobile в‰¤767вЂЇpx with bottom tabвЂ‘bar (**includes "РЎРѕРѕР±С‰РµРЅРёСЏ"**).
 * **Palette tokens** (accepted):
 
   * `brand.blue.600` #0F65D1; `brand.blue.500` #3B69EA; `brand.blue.200` #759DE2; `brand.blue.50` #ECEFF5
@@ -231,15 +231,15 @@ READ FIRST
 
 * **API (v1, concise):**
 
-  * `POST /api/llm/ask` в†’ `{ chatId, templateId?, prompt, lang, mentorMode? }` в†’ `{ messageId, answer_markdown, citations[] }`
-  * `POST /api/chats` В· `GET /api/chats/:id/messages` В· `POST /api/chats/:id/messages` (enforce **10 user messages**)
+  * `POST /api/llm/ask` РІвЂ ' `{ chatId, templateId?, prompt, lang, mentorMode? }` РІвЂ ' `{ messageId, answer_markdown, citations[] }`
+  * `POST /api/chats` Р’В· `GET /api/chats/:id/messages` Р’В· `POST /api/chats/:id/messages` (enforce **10 user messages**)
   * `POST /api/canvas/export` в†’ DOCX/PDF (в‰¤вЂЇ50вЂЇMB)
   * `GET /api/analytics/summary?from&to`
-  * `POST /api/templates` (CRUD, admin) В· `POST /api/admin/tips` (CRUD)
+  * `POST /api/templates` (CRUD, admin) Р’В· `POST /api/admin/tips` (CRUD)
   * **IM (inвЂ‘app messaging):**
 
     * `GET /api/im/conversations` В· `POST /api/im/conversations` (create 1вЂ‘1 / group)
-    * `GET /api/im/conversations/:id/messages` В· `POST /api/im/conversations/:id/messages`
+    * `GET /api/im/conversations/:id/messages` Р’В· `POST /api/im/conversations/:id/messages`
       **Body:** `{ text, attachments?: [{ type: 'template'|'ai_message', templateId? , chatId?, messageId? }] }`
     * `POST /api/im/messages/:id/read`
 * **DB (highвЂ‘level):** Users, Roles, Departments, Chats, ChatMessages, Templates, TemplateSpecs, Tips, **IMConversations**, **IMMemberships**, **IMMessages**, **IMAttachments**, Canvases, Cases, Tasks, Citations, AuditLogs, Files, AnalyticsSnapshots.
@@ -262,7 +262,7 @@ Risks/unknowns:
 
 Edge cases:
 
-* 2Г— invalid JSON from LLM в†’ 422; RU/KZ mismatch в†’ 422; deep-link to deleted resource в†’ guarded; WS reconnect в†’ backoff; read-receipt races в†’ UPSERT.
+* 2Р“вЂ” invalid JSON from LLM РІвЂ ' 422; RU/KZ mismatch РІвЂ ' 422; deep-link to deleted resource РІвЂ ' guarded; WS reconnect РІвЂ ' backoff; read-receipt races РІвЂ ' UPSERT.
 
 2. Project structure:
 
@@ -335,7 +335,7 @@ packages/ (types, ui, i18n, eslint-config)
 ### 3.2 Chat & Mentor Mode
 
 * Requirements: max 10 user msgs/chat (UI block + modal New chat); LLM response strict JSON {answer\_markdown,citations\[]}; validators: JSON schema, RU/KZ detection, length, required sections from template, banned phrases; single auto re-prompt on invalid JSON; markers \[SIGN],\[STAMP],\[ATTACH],\[PAGEBREAK],\[CIT\:n]; telemetry(latency/status/token est.), quotas/limits; RU/KZ toggle persists; no Share action.
-* API: POST /api/llm/ask {chatId,templateId?,prompt,lang,mentorMode?} в†’ {messageId,answer\_markdown,citations\[]}.
+* API: POST /api/llm/ask {chatId,templateId?,prompt,lang,mentorMode?} РІвЂ ' {messageId,answer\_markdown,citations\[]}.
 * Logic: auth/limits/quotas; call model /infer; Ajv+language detector; on invalidвЂ”1 re-prompt, else 422; normalize citations; tips carousel while pending (Framer, 4вЂ“6s).
 * Actions: Open in Canvas, Archive, Report(complaints), Delete(soft).
 * Errors: 2Г— invalid JSONв†’422; RU/KZ mismatchв†’422; incomplete citationв†’mark invalid but render.
@@ -502,7 +502,7 @@ Sessions: short access, rotating refresh; Redis revocation; logout-all deletes a
 
 REST+WS; response shape {data,error?,meta?}. Language stored in users.lang\_pref and mirrored in localStorage for UI.
 Cache/invalidation: namespaced Query keys; IM offline queue in IndexedDB (text+metadata).
-Deep links: /#/library/templates/\:id and /#/chats/\:chatId?message=\:messageId в†’ hash parsed in Next.
+Deep links: /#/library/templates/\:id and /#/chats/\:chatId?message=\:messageId РІвЂ ' hash parsed in Next.
 
 ## 10. Testing
 
@@ -516,9 +516,9 @@ Observability: OTEL spans on key endpoints; metrics increase.
 
 ## Appendix A: API v1 (compact)
 
-LLM: POST /api/llm/ask {chatId,templateId?,prompt,lang,mentorMode?} в†’ {messageId,answer\_markdown,citations\[]}; errors: 400 CHAT\_MSG\_LIMIT\_REACHED; 422 LLM\_INVALID\_RESPONSE|LANGUAGE\_MISMATCH; 429 QUOTA\_EXCEEDED.
-Chats: POST /api/chats в†’ {id,lang}; GET /api/chats/\:id/messages; POST /api/chats/\:id/messages (limit).
-Canvas: POST /api/canvas/export в†’ file/URL/meta; 413 on >50MB.
+LLM: POST /api/llm/ask {chatId,templateId?,prompt,lang,mentorMode?} РІвЂ ' {messageId,answer\_markdown,citations\[]}; errors: 400 CHAT\_MSG\_LIMIT\_REACHED; 422 LLM\_INVALID\_RESPONSE|LANGUAGE\_MISMATCH; 429 QUOTA\_EXCEEDED.
+Chats: POST /api/chats РІвЂ ' {id,lang}; GET /api/chats/\:id/messages; POST /api/chats/\:id/messages (limit).
+Canvas: POST /api/canvas/export РІвЂ ' file/URL/meta; 413 on >50MB.
 Analytics: GET /api/analytics/summary?from\&to.
 Templates: POST /api/templates (CRUD, admin); POST /api/admin/tips (CRUD).
 IM: GET /api/im/conversations; POST /api/im/conversations; GET /api/im/conversations/\:id/messages; POST /api/im/conversations/\:id/messages {text,attachments?}; POST /api/im/messages/\:id/read.
@@ -823,7 +823,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `web/features/library/FiltersBar.tsx`
   * **Step Dependencies**: Step 21
 
-* [ ] Step 23: вЂњDownload blankвЂќ DOCX (style pack)
+* [ ] Step 23: "Download blank" DOCX (style pack)
 
   * **Task**: Р“РµРЅРµСЂР°С†РёСЏ РїСѓСЃС‚РѕРіРѕ DOCX СЃ РїР°РєРµС‚РѕРј СЃС‚РёР»РµР№.
   * **Files**:
@@ -885,7 +885,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `api/src/modules/llm/quotas.ts`
   * **Step Dependencies**: Step 27
 
-* [ ] Step 29: Chat UI + mentor mode + tips carousel
+* [x] Step 29: Chat UI + mentor mode + tips carousel
 
   * **Task**: РљРѕРјРїРѕРЅРµРЅС‚С‹ Composer/List/MessageActions, РјРѕРґР°Р»РєР° "РќРѕРІС‹Р№ С‡Р°С‚" РїСЂРё Р»РёРјРёС‚Рµ, Framer carousel (4вЂ“6СЃ).
   * **Files**:
@@ -899,7 +899,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 
 * [ ] Step 30: Message actions (Open in Canvas, Archive, Report, Delete)
 
-  * **Task**: Р­РЅРґРїРѕРёРЅС‚С‹ Рё UI; вЂњShareвЂќ РѕС‚СЃСѓС‚СЃС‚РІСѓРµС‚; Р¶Р°Р»РѕР±С‹ РґР»СЏ РјРµС‚СЂРёРєРё.
+  * **Task**: Р­РЅРґРїРѕРёРЅС‚С‹ Рё UI; "Share" РѕС‚СЃСѓС‚СЃС‚РІСѓРµС‚; Р¶Р°Р»РѕР±С‹ РґР»СЏ РјРµС‚СЂРёРєРё.
   * **Files**:
 
     * `api/src/modules/chats/messages.controller.ts` (actions)
@@ -1248,7 +1248,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 * All commands succeed (lint, typecheck, tests, build).
 * Security and i18n unchanged or improved; RBAC/validation intact; no PII leaks.
 * Observability present on new endpoints/WS handlers.
-* The stepвЂ™s checkbox is ticked in this file via update\_plan\_patch (Section 6.3).
+* The step's checkbox is ticked in this file via update\_plan\_patch (Section 6.3).
 
 8. Common Commands (conventions)
 
@@ -1258,6 +1258,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 * pnpm -w build
 * prisma migrate dev / deploy (if Prisma is used)
 * docker compose up -d (if infra touched)
+
 
 
 
