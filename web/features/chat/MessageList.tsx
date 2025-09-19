@@ -12,6 +12,14 @@ import { MessageActions } from "./MessageActions";
 
 export type ChatMessageRole = "user" | "assistant" | "system";
 
+type MessageMeta = Record<string, unknown> & {
+  mentorMode?: boolean;
+  archived?: boolean;
+  archivedAt?: string;
+  reportedAt?: string;
+  reportReason?: string;
+};
+
 export type ChatMessageView = {
   id: string;
   chatId: string;
@@ -21,6 +29,7 @@ export type ChatMessageView = {
   authorId: string | null;
   meta?: Record<string, unknown> | null;
   status?: "ready" | "pending" | "error";
+  reported?: boolean;
 };
 
 export type MessageListProps = {
@@ -32,17 +41,25 @@ export type MessageListProps = {
   onArchive?: (messageId: string) => void;
   onReport?: (messageId: string) => void;
   onDelete?: (messageId: string) => void;
+  pendingActions?: Record<string, boolean>;
 };
 
-const hasMentorMode = (meta?: Record<string, unknown> | null): boolean =>
-  Boolean(meta && typeof meta === "object" && (meta as { mentorMode?: unknown }).mentorMode === true);
+const hasMentorMode = (meta?: MessageMeta | null): boolean => Boolean(meta?.mentorMode === true);
+
+const getMeta = (raw?: Record<string, unknown> | null): MessageMeta => {
+  if (!raw || typeof raw !== "object") {
+    return {};
+  }
+
+  return raw as MessageMeta;
+};
 
 export function MessageList(props: MessageListProps): JSX.Element {
-  const { messages, isLoading, error, onRetry, onOpenInCanvas, onArchive, onReport, onDelete } = props;
+  const { messages, isLoading, error, onRetry, onOpenInCanvas, onArchive, onReport, onDelete, pendingActions } = props;
   const listRef = useRef<HTMLDivElement>(null);
   const { language } = useLanguage();
   const { t } = useTranslation();
-  const copy = CHAT_COPY[language];
+  const copy: ChatText = CHAT_COPY[language];
 
   const formatter = useMemo(() => {
     const locale = language === "kz" ? "kk-KZ" : "ru-RU";
@@ -110,30 +127,59 @@ export function MessageList(props: MessageListProps): JSX.Element {
       aria-live="polite"
     >
       {messages.map((message) => {
+        const meta = getMeta(message.meta);
         const isUser = message.role === "user";
+        const isAssistant = message.role === "assistant";
         const alignment = isUser ? "items-end" : "items-start";
-        const bubbleStyles = isUser
-          ? "bg-primary text-white"
-          : "bg-surface-subtle text-text-primary";
         const timestamp = formatter.format(new Date(message.createdAt));
         const status = message.status ?? "ready";
         const isPending = status === "pending";
         const isError = status === "error";
+        const isArchived = isAssistant && meta.archived === true;
         const mentorBadge =
-          message.role === "assistant" && hasMentorMode(message.meta)
+          isAssistant && hasMentorMode(meta)
             ? (
                 <span className="rounded-full bg-primary-muted px-2 py-0.5 text-[11px] font-semibold text-primary">
                   {t("chat.composer.mentorBadge", { defaultValue: copy.composer.mentorBadge })}
                 </span>
               )
             : null;
+        const archivedBadge =
+          isAssistant && isArchived
+            ? (
+                <span className="rounded-full bg-border-subtle px-2 py-0.5 text-[11px] font-semibold text-text-secondary">
+                  {t("chat.messages.archivedBadge", { defaultValue: copy.messages.archivedBadge })}
+                </span>
+              )
+            : null;
+        const reportedBadge =
+          isAssistant && message.reported
+            ? (
+                <span className="rounded-full bg-warning/10 px-2 py-0.5 text-[11px] font-semibold text-warning">
+                  {t("chat.messages.reportedBadge", { defaultValue: copy.messages.reportedBadge })}
+                </span>
+              )
+            : null;
+
+        const bubbleStyles = isUser
+          ? "bg-primary text-white"
+          : "bg-surface-subtle text-text-primary" + (isArchived ? " border border-border-subtle opacity-80" : "");
+
+        const actionDisabled = Boolean(pendingActions?.[message.id]);
+
+        const openInCanvasHandler = isAssistant && onOpenInCanvas ? () => onOpenInCanvas(message.id) : undefined;
+        const archiveHandler = isAssistant && !isArchived && onArchive ? () => onArchive(message.id) : undefined;
+        const reportHandler = isAssistant && !message.reported && onReport ? () => onReport(message.id) : undefined;
+        const deleteHandler = isAssistant && onDelete ? () => onDelete(message.id) : undefined;
 
         return (
           <div key={message.id} className={`flex flex-col gap-2 ${alignment}`}>
             <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
               {mentorBadge}
+              {archivedBadge}
+              {reportedBadge}
               <span>
-                {message.role === "assistant"
+                {isAssistant
                   ? t("chat.messages.assistantLabel", { defaultValue: copy.messages.assistantLabel })
                   : t("chat.messages.userLabel", { defaultValue: copy.messages.userLabel })}
               </span>
@@ -153,18 +199,16 @@ export function MessageList(props: MessageListProps): JSX.Element {
             </div>
 
             <div className={`max-w-[640px] rounded-2xl px-4 py-3 shadow-sm ${bubbleStyles}`}>
-              <pre className="whitespace-pre-wrap break-words text-sm leading-relaxed">
-                {message.content}
-              </pre>
+              <pre className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.content}</pre>
             </div>
 
-            {message.role === "assistant" ? (
+            {isAssistant ? (
               <MessageActions
-                onOpenInCanvas={onOpenInCanvas ? () => onOpenInCanvas(message.id) : undefined}
-                onArchive={onArchive ? () => onArchive(message.id) : undefined}
-                onReport={onReport ? () => onReport(message.id) : undefined}
-                onDelete={onDelete ? () => onDelete(message.id) : undefined}
-                disabled
+                onOpenInCanvas={openInCanvasHandler}
+                onArchive={archiveHandler}
+                onReport={reportHandler}
+                onDelete={deleteHandler}
+                disabled={actionDisabled}
               />
             ) : null}
           </div>

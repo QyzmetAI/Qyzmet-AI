@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AxiosError } from "axios";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "next/navigation";
 
 import { apiClient } from "../../lib/apiClient";
 import { useLanguage } from "../providers";
@@ -29,6 +30,7 @@ type ApiChatMessage = {
   meta: unknown;
   createdAt: string;
   updatedAt: string;
+  reported: boolean;
 };
 
 type AskResponse = {
@@ -50,6 +52,7 @@ const mapMessage = (message: ApiChatMessage): ChatMessageView => ({
   authorId: message.authorId,
   meta: (message.meta as Record<string, unknown> | null) ?? null,
   status: "ready",
+  reported: Boolean(message.reported),
 });
 
 const toLanguageCode = (language: string): "RU" | "KZ" => (language === "kz" ? "KZ" : "RU");
@@ -57,6 +60,7 @@ const toLanguageCode = (language: string): "RU" | "KZ" => (language === "kz" ? "
 const isAxiosError = (error: unknown): error is AxiosError<ApiErrorResponse> => error instanceof AxiosError;
 
 export default function ChatsPage(): JSX.Element {
+  const router = useRouter();
   const { language } = useLanguage();
   const { t } = useTranslation();
   const copy: ChatText = CHAT_COPY[language];
@@ -69,6 +73,7 @@ export default function ChatsPage(): JSX.Element {
   const [error, setError] = useState<string | null>(null);
   const [limitReached, setLimitReached] = useState<boolean>(false);
   const [limitModalOpen, setLimitModalOpen] = useState<boolean>(false);
+  const [messageActionPending, setMessageActionPending] = useState<Record<string, boolean>>({});
   const [mentorMode, setMentorMode] = useState<boolean>(() => {
     if (typeof window === "undefined") {
       return false;
@@ -85,10 +90,22 @@ export default function ChatsPage(): JSX.Element {
     window.localStorage.setItem(MENTOR_MODE_STORAGE_KEY, mentorMode ? "true" : "false");
   }, [mentorMode]);
 
+  const setActionPending = useCallback((messageId: string, value: boolean) => {
+    setMessageActionPending((prev) => {
+      if (value) {
+        return { ...prev, [messageId]: true };
+      }
+
+      const { [messageId]: _, ...rest } = prev;
+      return rest;
+    });
+  }, []);
+
   const fetchMessages = useCallback(
     async (chat: string) => {
       const response = await apiClient.get<ApiChatMessage[]>(`/api/chats/${chat}/messages`);
       setMessages(response.data.map(mapMessage));
+      setMessageActionPending({});
     },
     [],
   );
@@ -100,6 +117,7 @@ export default function ChatsPage(): JSX.Element {
     setChatId(null);
     setLimitReached(false);
     setLimitModalOpen(false);
+    setMessageActionPending({});
 
     try {
       const chatResponse = await apiClient.post<ApiChatResponse>("/api/chats", {
@@ -174,6 +192,92 @@ export default function ChatsPage(): JSX.Element {
     [chatId, copy, fetchMessages, handleLimitReached, language, t],
   );
 
+  const handleOpenInCanvas = useCallback(
+    (messageId: string) => {
+      router.push(`/canvas/${messageId}`);
+    },
+    [router],
+  );
+
+  const handleArchive = useCallback(
+    async (messageId: string) => {
+      if (!chatId) {
+        return;
+      }
+
+      setActionPending(messageId, true);
+      try {
+        const response = await apiClient.post<ApiChatMessage>(`/api/chats/${chatId}/messages/${messageId}/archive`);
+        const mapped = mapMessage(response.data);
+        setMessages((prev) =>
+          prev.map((item) =>
+            item.id === messageId
+              ? {
+                  ...item,
+                  meta: mapped.meta,
+                  reported: mapped.reported,
+                }
+              : item,
+          ),
+        );
+      } catch (archiveError) {
+        console.error("Не удалось архивировать сообщение", archiveError);
+      } finally {
+        setActionPending(messageId, false);
+      }
+    },
+    [chatId, setActionPending],
+  );
+
+  const handleReport = useCallback(
+    async (messageId: string) => {
+      if (!chatId) {
+        return;
+      }
+
+      setActionPending(messageId, true);
+      try {
+        const response = await apiClient.post<ApiChatMessage>(`/api/chats/${chatId}/messages/${messageId}/report`, {});
+        const mapped = mapMessage(response.data);
+        setMessages((prev) =>
+          prev.map((item) =>
+            item.id === messageId
+              ? {
+                  ...item,
+                  meta: mapped.meta,
+                  reported: mapped.reported,
+                }
+              : item,
+          ),
+        );
+      } catch (reportError) {
+        console.error("Не удалось отправить жалобу на сообщение", reportError);
+      } finally {
+        setActionPending(messageId, false);
+      }
+    },
+    [chatId, setActionPending],
+  );
+
+  const handleDelete = useCallback(
+    async (messageId: string) => {
+      if (!chatId) {
+        return;
+      }
+
+      setActionPending(messageId, true);
+      try {
+        await apiClient.delete(`/api/chats/${chatId}/messages/${messageId}`);
+        setMessages((prev) => prev.filter((item) => item.id !== messageId));
+      } catch (deleteError) {
+        console.error("Не удалось удалить сообщение", deleteError);
+      } finally {
+        setActionPending(messageId, false);
+      }
+    },
+    [chatId, setActionPending],
+  );
+
   const tips = useMemo(() => copy.tips.items, [copy.tips.items]);
 
   const title = t("chat.title", { defaultValue: copy.title });
@@ -198,6 +302,11 @@ export default function ChatsPage(): JSX.Element {
         onRetry={() => {
           void initializeChat();
         }}
+        onOpenInCanvas={handleOpenInCanvas}
+        onArchive={handleArchive}
+        onReport={handleReport}
+        onDelete={handleDelete}
+        pendingActions={messageActionPending}
       />
 
       {isAwaitingResponse ? <TipCarousel items={tips} active={isAwaitingResponse} /> : null}

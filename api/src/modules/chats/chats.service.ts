@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Chat, ChatMessage, ChatMessageRole, Citation, LanguageCode, Prisma } from '@prisma/client';
 
 import {
@@ -7,6 +7,19 @@ import {
   ListChatMessagesOptions,
   ListChatsOptions,
 } from './chats.repository';
+
+type MessageMeta = Record<string, unknown> & {
+  archived?: boolean;
+  archivedAt?: string;
+  archivedBy?: string;
+  reported?: boolean;
+  reportedAt?: string;
+  reportedBy?: string;
+  reportReason?: string;
+  deleted?: boolean;
+  deletedAt?: string;
+  deletedBy?: string;
+};
 
 export interface CreateChatInput {
   id?: string;
@@ -40,6 +53,8 @@ export interface ReplaceCitationsInput {
 
 @Injectable()
 export class ChatsService {
+  private readonly logger = new Logger(ChatsService.name);
+
   constructor(private readonly repository: ChatsRepository) {}
 
   async createChat(payload: CreateChatInput): Promise<Chat> {
@@ -107,6 +122,101 @@ export class ChatsService {
     return this.repository.createMessage(createInput);
   }
 
+  async getMessageById(messageId: string): Promise<ChatMessage> {
+    const message = await this.repository.findMessageById(messageId);
+
+    if (!message) {
+      throw new NotFoundException('Сообщение не найдено');
+    }
+
+    return message;
+  }
+
+  async archiveMessage(messageId: string, userId: string): Promise<ChatMessage> {
+    const message = await this.getMessageById(messageId);
+
+    if (message.role !== ChatMessageRole.ASSISTANT) {
+      throw new BadRequestException('Действие доступно только для ответов наставника');
+    }
+
+    const meta = this.normalizeMessageMeta(message.meta);
+    if (meta.archived === true) {
+      return message;
+    }
+
+    const timestamp = new Date().toISOString();
+    const nextMeta: MessageMeta = {
+      ...meta,
+      archived: true,
+      archivedAt: timestamp,
+      archivedBy: userId,
+    };
+
+    const updated = await this.repository.updateMessage(messageId, {
+      meta: this.prepareMeta(nextMeta),
+    });
+
+    this.logger.debug(`chat.message.archive user=${userId} chat=${message.chatId} message=${message.id}`);
+
+    return updated;
+  }
+
+  async reportMessage(messageId: string, userId: string, reason?: string | null): Promise<ChatMessage> {
+    const message = await this.getMessageById(messageId);
+
+    if (message.role !== ChatMessageRole.ASSISTANT) {
+      throw new BadRequestException('Действие доступно только для ответов наставника');
+    }
+
+    if (message.reported) {
+      return message;
+    }
+
+    const trimmedReason = reason?.trim() ?? null;
+    const timestamp = new Date().toISOString();
+    const meta = this.normalizeMessageMeta(message.meta);
+    const nextMeta: MessageMeta = {
+      ...meta,
+      reported: true,
+      reportedAt: timestamp,
+      reportedBy: userId,
+      ...(trimmedReason ? { reportReason: trimmedReason } : {}),
+    };
+
+    const updated = await this.repository.updateMessage(messageId, {
+      reported: true,
+      meta: this.prepareMeta(nextMeta),
+    });
+
+    this.logger.warn(`chat.message.report user=${userId} chat=${message.chatId} message=${message.id}`);
+
+    return updated;
+  }
+
+  async softDeleteMessage(messageId: string, userId: string): Promise<void> {
+    const message = await this.getMessageById(messageId);
+
+    if (message.role !== ChatMessageRole.ASSISTANT) {
+      throw new BadRequestException('Действие доступно только для ответов наставника');
+    }
+
+    const timestamp = new Date().toISOString();
+    const meta = this.normalizeMessageMeta(message.meta);
+    const nextMeta: MessageMeta = {
+      ...meta,
+      deleted: true,
+      deletedAt: timestamp,
+      deletedBy: userId,
+    };
+
+    await this.repository.updateMessage(messageId, {
+      meta: this.prepareMeta(nextMeta),
+    });
+    await this.repository.markMessageDeleted(messageId);
+
+    this.logger.log(`chat.message.delete user=${userId} chat=${message.chatId} message=${message.id}`);
+  }
+
   async markMessageDeleted(messageId: string): Promise<ChatMessage> {
     return this.repository.markMessageDeleted(messageId);
   }
@@ -144,5 +254,17 @@ export class ChatsService {
 
   async getCitations(messageId: string): Promise<Citation[]> {
     return this.repository.getCitationsByMessage(messageId);
+  }
+
+  private normalizeMessageMeta(meta: Prisma.JsonValue | null | undefined): MessageMeta {
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+      return {} as MessageMeta;
+    }
+
+    return { ...(meta as Record<string, unknown>) } as MessageMeta;
+  }
+
+  private prepareMeta(meta: MessageMeta): Prisma.JsonValue {
+    return JSON.parse(JSON.stringify(meta)) as Prisma.JsonValue;
   }
 }

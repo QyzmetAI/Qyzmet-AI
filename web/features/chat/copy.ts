@@ -28,6 +28,8 @@ export type ChatText = {
   messages: {
     userLabel: string;
     assistantLabel: string;
+    archivedBadge: string;
+    reportedBadge: string;
   };
   limitModal: {
     title: string;
@@ -79,6 +81,8 @@ export const CHAT_COPY: Record<AppLanguage, ChatText> = {
     messages: {
       userLabel: "Вы",
       assistantLabel: "Наставник",
+      archivedBadge: "В архиве",
+      reportedBadge: "Жалоба отправлена",
     },
     limitModal: {
       title: "Достигнут предел диалога",
@@ -146,6 +150,8 @@ export const CHAT_COPY: Record<AppLanguage, ChatText> = {
     messages: {
       userLabel: "Сіз",
       assistantLabel: "Кеңесші",
+      archivedBadge: "Мұрағатта",
+      reportedBadge: "Шағым жіберілді",
     },
     limitModal: {
       title: "Диалог лимитіне жетті",

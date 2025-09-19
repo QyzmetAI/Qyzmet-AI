@@ -897,7 +897,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
     * `web/features/chat/LimitModal.tsx`
   * **Step Dependencies**: Step 28
 
-* [ ] Step 30: Message actions (Open in Canvas, Archive, Report, Delete)
+* [x] Step 30: Message actions (Open in Canvas, Archive, Report, Delete)
 
   * **Task**: Р­РЅРґРїРѕРёРЅС‚С‹ Рё UI; "Share" РѕС‚СЃСѓС‚СЃС‚РІСѓРµС‚; Р¶Р°Р»РѕР±С‹ РґР»СЏ РјРµС‚СЂРёРєРё.
   * **Files**:
@@ -1258,6 +1258,7 @@ Canvas: Openв†’Editв†’Exportв†’links/history in Library.
 * pnpm -w build
 * prisma migrate dev / deploy (if Prisma is used)
 * docker compose up -d (if infra touched)
+
 
 
 

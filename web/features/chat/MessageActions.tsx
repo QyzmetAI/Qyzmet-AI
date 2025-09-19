@@ -63,6 +63,7 @@ export function MessageActions(props: MessageActionsProps): JSX.Element {
           onClick={action.handler}
           disabled={disabled || !action.handler}
           className="px-2 text-xs text-text-secondary hover:text-primary"
+          title={action.label}
         >
           <span aria-hidden>{action.icon}</span>
           <span className="sr-only">{action.label}</span>
@@ -71,3 +72,4 @@ export function MessageActions(props: MessageActionsProps): JSX.Element {
     </div>
   );
 }
+
