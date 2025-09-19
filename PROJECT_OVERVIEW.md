@@ -1181,7 +1181,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `web/tests/e2e/chat-im.spec.ts`
   * **Step Dependencies**: Step 29, Step 38
 
-* [ ] Step 57: Contract tests + OpenAPI snapshots + Pact
+* [x] Step 57: Contract tests + OpenAPI snapshots + Pact
 
   * **Task**: Фиксация контрактов API↔Web, API↔Model.
   * **Files**:
