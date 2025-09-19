@@ -13,14 +13,16 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-[ ] Step 39: Polling fallback + offline queue
+* [ ] Step 40: Cases & Tasks backend
 
-  * **Task**: Fallback `since=...` REST, IndexedDB очередь отправки.
+  * **Task**: CRUD, статусы, приоритет, напоминания (cron), soft‑delete.
   * **Files**:
 
-    * `web/lib/imPolling.ts`
-    * `web/lib/offlineQueue.ts`
-  * **Step Dependencies**: Step 38
+    * `api/src/modules/journal/journal.module.ts`
+    * `api/src/modules/journal/cases.controller.ts`
+    * `api/src/modules/journal/tasks.controller.ts`
+    * `api/src/modules/journal/reminders.cron.ts`
+  * **Step Dependencies**: Step 11
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).

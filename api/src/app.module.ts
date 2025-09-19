@@ -14,10 +14,11 @@ import { LlmModule } from './modules/llm/llm.module';
 import { CanvasModule } from './modules/canvas/canvas.module';
 import { FilesModule } from './modules/files/files.module';
 import { ImModule } from './modules/im/im.module';
+import { JournalModule } from './modules/journal/journal.module';
 import { HealthController } from './health/health.controller';
 
 @Module({
-  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule, CanvasModule, FilesModule, ImModule],
+  imports: [AppConfigModule, PrismaModule, UsersModule, ChatsModule, AuthModule, TemplatesModule, LlmModule, CanvasModule, FilesModule, ImModule, JournalModule],
   controllers: [HealthController],
   providers: [
     {

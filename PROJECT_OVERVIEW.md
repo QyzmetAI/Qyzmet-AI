@@ -1000,7 +1000,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Journal
 
-* [ ] Step 40: Cases & Tasks backend
+* [x] Step 40: Cases & Tasks backend
 
   * **Task**: CRUD, статусы, приоритет, напоминания (cron), soft‑delete.
   * **Files**:
