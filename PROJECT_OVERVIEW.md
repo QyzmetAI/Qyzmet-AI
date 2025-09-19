@@ -1143,7 +1143,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Testing Strategy
 
-* [ ] Step 53: Test harness (Jest, Playwright, k6, ZAP)
+* [x] Step 53: Test harness (Jest, Playwright, k6, ZAP)
 
   * **Task**: Настроить тестовые раннеры и скрипты.
   * **Files**:

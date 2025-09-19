@@ -1,0 +1,14 @@
+# Базовый профиль для OWASP ZAP Baseline Scan
+# Использование (docker):
+# docker run --rm -t -u zap -v $(pwd):/zap/wrk -w /zap/wrk owasp/zap2docker-stable \
+#   zap-baseline.py -t ${ZAP_TARGET:-http://localhost:4000} -r zap-report.html -x zap-report.xml -J zap-report.json \
+#   -z "-config api.key=${ZAP_API_KEY:-}" -I -d -c tests/zap/baseline.yaml
+
+target: ${ZAP_TARGET:-http://localhost:4000}
+failOn: medium  # fail, если найдены medium+ риски
+timeout: 600    # сек
+
+ignoreAlerts:
+  - 'X-Frame-Options header not set'
+  - 'Cookie No HttpOnly Flag'
+
