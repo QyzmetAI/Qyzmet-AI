@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
 
-import { cn } from "@qyzmet/ui/src/utils/cn";
+import { cn } from "@qyzmet/ui";
 
 type Props = HTMLAttributes<HTMLSpanElement> & {
   count?: number | null;
@@ -21,4 +21,3 @@ export function UnreadBadge({ count, className, ...props }: Props): JSX.Element 
     </span>
   );
 }
-

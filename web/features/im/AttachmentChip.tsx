@@ -1,6 +1,6 @@
 import type { HTMLAttributes } from "react";
 
-import { cn } from "@qyzmet/ui/src/utils/cn";
+import { cn } from "@qyzmet/ui";
 
 export type AttachmentKind = "template" | "ai_message";
 
@@ -29,4 +29,3 @@ export function AttachmentChip({ kind, label, onOpen, className, ...props }: Pro
     </button>
   );
 }
-
