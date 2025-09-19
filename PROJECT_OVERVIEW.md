@@ -1085,7 +1085,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/prisma/migrations/*/search_views.sql`
   * **Step Dependencies**: Step 11
 
-* [ ] Step 48: Search UI
+* [x] Step 48: Search UI
 
   * **Task**: Единая выдача с типами, фильтрами, переходами.
   * **Files**:

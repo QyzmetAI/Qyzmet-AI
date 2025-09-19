@@ -13,15 +13,14 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 47: Unified FTS backend
+* [ ] Step 48: Search UI
 
-  * **Task**: CTE по источникам, `ts_rank` веса, пагинация, фильтры.
+  * **Task**: Единая выдача с типами, фильтрами, переходами.
   * **Files**:
 
-    * `api/src/modules/search/search.controller.ts`
-    * `api/src/modules/search/search.service.ts`
-    * `api/prisma/migrations/*/search_views.sql`
-  * **Step Dependencies**: Step 11
+    * `web/app/search/page.tsx`
+    * `web/features/search/ResultList.tsx`
+  * **Step Dependencies**: Step 47
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
@@ -45,7 +44,7 @@ You also have permission to update the implementation plan if needed. If you upd
 - Definition of Done: all commands succeed (lint, typecheck, tests, build); no security/i18n regressions; OTEL added where relevant; the step is ticked in PROJECT_OVERVIEW.md via update_plan_patch.
 
 6) IMPORTANT RULES:
-- Make a commit after every step and write detailed Message with description of changes in every commit.
+- MAKE A COMMITS after every step and write detailed Message with description of changes in every commit.
 - Write code by using best practices
 - Write me instructions if something is need from me
 - Write me in chat ONLY IN RUSSIAN LANGUAGE
