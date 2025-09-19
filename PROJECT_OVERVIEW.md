@@ -1063,7 +1063,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `web/features/admin/TemplateEditor.tsx`
   * **Step Dependencies**: Step 21
 
-* [ ] Step 46: Tips Manager + IM controls + Audit viewer
+* [x] Step 46: Tips Manager + IM controls + Audit viewer
 
   * **Task**: Сортировка/категории советов; закрытие бесед; просмотр флагов; аудит (immutable).
   * **Files**:
