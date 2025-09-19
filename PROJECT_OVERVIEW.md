@@ -1172,7 +1172,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/test/export.e2e-spec.ts`
   * **Step Dependencies**: Step 28, Step 33
 
-* [ ] Step 56: Frontend E2E (Playwright)
+* [x] Step 56: Frontend E2E (Playwright)
 
   * **Task**: Логин, RU/KZ, лимит 10, IM realtime, deep‑links.
   * **Files**:

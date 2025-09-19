@@ -13,14 +13,14 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-* [ ] Step 55: Integration (Nest E2E) — chats/export
+* [ ] Step 56: Frontend E2E (Playwright)
 
-  * **Task**: E2E `/api/llm/ask` (валид/невалид/репромпт/лимит), экспорт DOCX→PDF smoke.
+  * **Task**: Логин, RU/KZ, лимит 10, IM realtime, deep‑links.
   * **Files**:
 
-    * `api/test/chats.e2e-spec.ts`
-    * `api/test/export.e2e-spec.ts`
-  * **Step Dependencies**: Step 28, Step 33
+    * `web/tests/e2e/auth.spec.ts`
+    * `web/tests/e2e/chat-im.spec.ts`
+  * **Step Dependencies**: Step 29, Step 38
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
