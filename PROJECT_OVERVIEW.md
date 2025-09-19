@@ -1075,7 +1075,7 @@ Canvas: Open→Edit→Export→links/history in Library.
 
 ## Global Search
 
-* [ ] Step 47: Unified FTS backend
+* [x] Step 47: Unified FTS backend
 
   * **Task**: CTE по источникам, `ts_rank` веса, пагинация, фильтры.
   * **Files**:
