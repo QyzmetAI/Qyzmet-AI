@@ -13,17 +13,14 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-[ ] Step 38: IM UI (threads list, thread view, optimistic send)
+[ ] Step 39: Polling fallback + offline queue
 
-  * **Task**: Bubble layout, эмодзи, чипы вложений, превью дип‑ссылок, бэйджи непрочитанного, тосты.
+  * **Task**: Fallback `since=...` REST, IndexedDB очередь отправки.
   * **Files**:
 
-    * `web/app/messages/page.tsx`
-    * `web/features/im/ThreadList.tsx`
-    * `web/features/im/ThreadView.tsx`
-    * `web/features/im/AttachmentChip.tsx`
-    * `web/features/im/UnreadBadge.tsx`
-  * **Step Dependencies**: Step 37
+    * `web/lib/imPolling.ts`
+    * `web/lib/offlineQueue.ts`
+  * **Step Dependencies**: Step 38
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).

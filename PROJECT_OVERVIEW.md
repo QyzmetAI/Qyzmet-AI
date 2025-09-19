@@ -989,7 +989,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `web/features/im/UnreadBadge.tsx`
   * **Step Dependencies**: Step 37
 
-* [ ] Step 39: Polling fallback + offline queue
+* [x] Step 39: Polling fallback + offline queue
 
   * **Task**: Fallback `since=...` REST, IndexedDB очередь отправки.
   * **Files**:
