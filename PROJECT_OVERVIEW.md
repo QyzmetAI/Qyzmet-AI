@@ -977,7 +977,7 @@ Canvas: Open→Edit→Export→links/history in Library.
     * `api/src/modules/im/im.controller.ts` (unread endpoint)
   * **Step Dependencies**: Step 35
 
-* [ ] Step 38: IM UI (threads list, thread view, optimistic send)
+* [x] Step 38: IM UI (threads list, thread view, optimistic send)
 
   * **Task**: Bubble layout, эмодзи, чипы вложений, превью дип‑ссылок, бэйджи непрочитанного, тосты.
   * **Files**:

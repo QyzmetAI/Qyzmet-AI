@@ -13,14 +13,17 @@ Purpose
 - Step budget: ≤ 20 files; no dependency bumps or architecture rewrites.
 
 1) Task
-[ ] Step 37: Read receipts + unread counters (SQL)
+[ ] Step 38: IM UI (threads list, thread view, optimistic send)
 
-  * **Task**: UPSERT квитанций, запросы unread; конкуренты/гонки.
+  * **Task**: Bubble layout, эмодзи, чипы вложений, превью дип‑ссылок, бэйджи непрочитанного, тосты.
   * **Files**:
 
-    * `api/src/modules/im/read-receipts.service.ts`
-    * `api/src/modules/im/im.controller.ts` (unread endpoint)
-  * **Step Dependencies**: Step 35
+    * `web/app/messages/page.tsx`
+    * `web/features/im/ThreadList.tsx`
+    * `web/features/im/ThreadView.tsx`
+    * `web/features/im/AttachmentChip.tsx`
+    * `web/features/im/UnreadBadge.tsx`
+  * **Step Dependencies**: Step 37
 
 2) Relevant Spec Excerpt (minimal but sufficient)
 Paste only the spec fragments required to implement THIS step (to reduce tokens).
