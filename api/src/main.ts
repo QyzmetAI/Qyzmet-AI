@@ -8,11 +8,121 @@ import {
   NestFastifyApplication,
 } from '@nestjs/platform-fastify';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { UserRole } from '@prisma/client';
+import net from 'node:net';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 
 import { AppModule } from './app.module';
 import { AppConfigService } from './config/config.module';
 import { PrismaService } from './db/prisma.service';
 import { registerSecurity } from './common/security/headers';
+import { AuthService } from './modules/auth/auth.service';
+import { UsersService } from './modules/users/users.service';
+
+async function ensureDevAdminUser(
+  usersService: UsersService,
+  authService: AuthService,
+  config: AppConfigService,
+  logger: Logger,
+): Promise<void> {
+  if (process.env.NODE_ENV === 'production') {
+    return;
+  }
+
+  const { username, password, fullName, email, iin, forceReset } = config.devAdmin;
+  const normalizedUsername = username.trim();
+
+  if (!normalizedUsername || !password) {
+    logger.warn('Пропущено создание dev-админа: не заданы DEV_ADMIN_USERNAME/DEV_ADMIN_PASSWORD');
+    return;
+  }
+
+  try {
+    const existing = await usersService.getUserByUsername(normalizedUsername);
+
+    if (!existing) {
+      const passwordHash = await authService.hashPassword(password);
+      await usersService.createUser({
+        username: normalizedUsername,
+        passwordHash,
+        fullName,
+        iin,
+        email,
+        role: UserRole.ADMIN,
+      });
+      logger.warn(`Создан dev-админ "${normalizedUsername}" для локальной разработки.`);
+      return;
+    }
+
+    const updates: Parameters<UsersService['updateUser']>[1] = {};
+    let shouldUpdate = false;
+
+    if (existing.role !== UserRole.ADMIN) {
+      updates.role = UserRole.ADMIN;
+      shouldUpdate = true;
+    }
+
+    if (fullName && existing.fullName !== fullName) {
+      updates.fullName = fullName;
+      shouldUpdate = true;
+    }
+
+    if (email && existing.email !== email.toLowerCase()) {
+      updates.email = email;
+      shouldUpdate = true;
+    }
+
+    if (!existing.passwordHash || forceReset) {
+      updates.passwordHash = await authService.hashPassword(password);
+      shouldUpdate = true;
+    }
+
+    if (shouldUpdate) {
+      await usersService.updateUser(existing.id, updates);
+      logger.warn(`Обновлён dev-админ "${normalizedUsername}" (forceReset=${forceReset}).`);
+    }
+  } catch (error) {
+    logger.error('Не удалось подготовить dev-админа', error as Error);
+  }
+}
+
+async function isPortAvailable(port: number, host: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const server = net.createServer();
+
+    server.once('error', (error: NodeJS.ErrnoException) => {
+      if (error.code === 'EADDRINUSE' || error.code === 'EACCES') {
+        resolve(false);
+      } else {
+        resolve(false);
+      }
+    });
+
+    server.once('listening', () => {
+      server.close(() => resolve(true));
+    });
+
+    server.listen({ port, host });
+  });
+}
+
+async function findAvailablePort(preferred: number, host: string, logger: Logger): Promise<number> {
+  const maxAttempts = 20;
+
+  for (let offset = 0; offset < maxAttempts; offset += 1) {
+    const candidate = preferred + offset;
+    // eslint-disable-next-line no-await-in-loop
+    if (await isPortAvailable(candidate, host)) {
+      if (candidate !== preferred) {
+        logger.warn(`Порт ${preferred} занят, переключаю API на ${candidate}`);
+      }
+      return candidate;
+    }
+  }
+
+  throw new Error(`Не удалось подобрать свободный порт начиная с ${preferred}`);
+}
 
 async function bootstrap() {
   const logger = new Logger('Bootstrap');
@@ -24,9 +134,12 @@ async function bootstrap() {
 
   const config = app.get(AppConfigService);
   const prismaService = app.get(PrismaService);
+  const usersService = app.get(UsersService);
+  const authService = app.get(AuthService);
   await prismaService.enableShutdownHooks(app);
 
   await registerSecurity(app, config, logger);
+  await ensureDevAdminUser(usersService, authService, config, logger);
 
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
@@ -109,14 +222,20 @@ async function bootstrap() {
     // prom-client не установлен — метрики отключены
   }
 
-  const port = config.port;
-  await app.listen({ port, host: '0.0.0.0' });
+  const host = '0.0.0.0';
+  const desiredPort = config.port;
+  const port = await findAvailablePort(desiredPort, host, logger);
+
+  await app.listen({ port, host });
   logger.log(`API started on port ${port}`);
 
+  await writeRuntimeMetadata({ host, port, desiredPort, logger });
+
   // Корректное завершение HTTP/WS
+  let shuttingDown = false;
   const shutdown = (signal: string) => {
-    if ((app as any)._closing) return;
-    (app as any)._closing = true;
+    if (shuttingDown) return;
+    shuttingDown = true;
     logger.warn(`Получен сигнал ${signal}. Завершение...`);
 
     const forceTimer = setTimeout(() => {
@@ -145,3 +264,49 @@ bootstrap().catch((error) => {
   console.error('Failed to start API', error);
   process.exit(1);
 });
+
+interface RuntimeMetadataParams {
+  host: string;
+  port: number;
+  desiredPort: number;
+  logger: Logger;
+}
+
+async function writeRuntimeMetadata({ host, port, desiredPort, logger }: RuntimeMetadataParams): Promise<void> {
+  const payload = {
+    api: {
+      host: host === '0.0.0.0' ? '127.0.0.1' : host,
+      port,
+      desiredPort,
+      updatedAt: new Date().toISOString(),
+    },
+  };
+
+  const projectRoot = process.cwd();
+  const candidateRoots = new Set<string>([projectRoot]);
+  const parentDir = path.resolve(projectRoot, '..');
+  if (parentDir !== projectRoot) {
+    candidateRoots.add(parentDir);
+  }
+
+  const serialization = JSON.stringify(payload, null, 2);
+  let wroteSuccessfully = false;
+  const errors: string[] = [];
+
+  for (const root of candidateRoots) {
+    try {
+      const devstackDir = path.join(root, '.devstack');
+      await mkdir(devstackDir, { recursive: true });
+      const runtimeFile = path.join(devstackDir, 'runtime.json');
+      await writeFile(runtimeFile, serialization, { encoding: 'utf8' });
+      wroteSuccessfully = true;
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      errors.push(`${root}: ${message}`);
+    }
+  }
+
+  if (!wroteSuccessfully && errors.length > 0) {
+    logger.warn(`Не удалось записать .devstack/runtime.json: ${errors.join('; ')}`);
+  }
+}

@@ -12,10 +12,13 @@
     "format": "pnpm -r --parallel format",
     "typecheck": "pnpm -r --parallel typecheck",
     "test": "pnpm -r --parallel test",
-    "build": "pnpm -r --parallel build"
+    "build": "pnpm -r --parallel build",
+    "dev:services": "node scripts/start-local-stack.mjs"
   },
   "devDependencies": {
     "@nestjs/testing": "^10.3.7",
+    "embedded-postgres": "^17.6.0-beta.15",
+    "redis-memory-server": "^0.13.0",
     "simple-git-hooks": "^2.9.0"
   },
   "simple-git-hooks": {

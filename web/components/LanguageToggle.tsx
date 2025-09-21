@@ -24,9 +24,9 @@ export function LanguageToggle(): JSX.Element {
   );
 
   return (
-    <div className="flex w-full max-w-xs items-center justify-between gap-3 rounded-2xl bg-surface-elevated px-4 py-3 shadow-sm">
-      <span className="text-sm font-medium text-text-secondary">{t("language.toggleLabel")}</span>
-      <div className="flex items-center gap-2 rounded-xl bg-surface px-1 py-1">
+    <div className="inline-flex items-center gap-3 rounded-full bg-surface-elevated/80 px-3 py-2 ring-1 ring-border-subtle backdrop-blur-sm shadow-xs">
+      <span className="text-xs font-medium text-text-secondary">{t("language.toggleLabel")}</span>
+      <div className="flex items-center gap-1 rounded-full bg-surface-subtle p-0.5">
         {LANGUAGE_CODES.map((code) => {
           const isActive = code === language;
           return (
@@ -34,7 +34,7 @@ export function LanguageToggle(): JSX.Element {
               key={code}
               type="button"
               aria-pressed={isActive}
-              className={`rounded-xl px-3 py-1 text-sm font-semibold transition-colors ${
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                 isActive
                   ? "bg-primary text-white shadow"
                   : "text-text-secondary hover:text-text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"

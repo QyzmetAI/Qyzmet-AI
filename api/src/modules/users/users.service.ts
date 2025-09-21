@@ -70,7 +70,7 @@ export class UsersService {
   }
 
   async updateUser(id: string, payload: UpdateUserInput): Promise<User> {
-    const data: Prisma.UserUpdateInput = {};
+    const data: Prisma.UserUncheckedUpdateInput = {};
 
     if (payload.fullName !== undefined) {
       data.fullName = payload.fullName.trim();
@@ -226,4 +226,3 @@ export class UsersService {
     return digits;
   }
 }
-

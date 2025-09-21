@@ -101,7 +101,10 @@ export class ImGateway implements OnGatewayConnection {
   @SubscribeMessage('join')
   async handleJoin(client: ClientWithUser, payload: { conversationId: string }): Promise<void> {
     const user = client.data.user;
-    if (!user) return client.disconnect();
+    if (!user) {
+      client.disconnect();
+      return;
+    }
     const { conversationId } = payload || ({} as any);
     if (!conversationId) return;
     const ok = await this.im.isMember(user.userId, conversationId);
@@ -136,10 +139,10 @@ export class ImGateway implements OnGatewayConnection {
     if (!ok) return;
 
     (payload.attachments ?? []).forEach((a) => {
-      if (a.type === 'template' && !a.templateId) {
+      if (a.type === ImAttachmentType.TEMPLATE && !a.templateId) {
         throw new Error('bad_attachment');
       }
-      if (a.type === 'ai_message' && (!a.chatId || !a.chatMessageId)) {
+      if (a.type === ImAttachmentType.AI_MESSAGE && (!a.chatId || !a.chatMessageId)) {
         throw new Error('bad_attachment');
       }
     });

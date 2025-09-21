@@ -17,10 +17,11 @@ export type ChatComposerProps = {
   isSubmitting: boolean;
   isAwaitingResponse: boolean;
   limitReached: boolean;
+  className?: string;
 };
 
 export function ChatComposer(props: ChatComposerProps): JSX.Element {
-  const { onSend, mentorMode, onMentorModeChange, isSubmitting, isAwaitingResponse, limitReached } = props;
+  const { onSend, mentorMode, onMentorModeChange, isSubmitting, isAwaitingResponse, limitReached, className } = props;
   const { language } = useLanguage();
   const { t } = useTranslation();
   const copy = CHAT_COPY[language];
@@ -74,13 +75,20 @@ export function ChatComposer(props: ChatComposerProps): JSX.Element {
     if (isAwaitingResponse) {
       return awaitingMessage;
     }
-    return t("chat.composer.mentorHint", { defaultValue: copy.composer.mentorHint });
-  }, [awaitingMessage, copy.composer.mentorHint, limitMessage, isAwaitingResponse, limitReached, t]);
+    if (mentorMode) {
+      return t("chat.composer.mentorHint", { defaultValue: copy.composer.mentorHint });
+    }
+    return "";
+  }, [awaitingMessage, copy.composer.mentorHint, limitMessage, isAwaitingResponse, limitReached, mentorMode, t]);
+
+  const baseFormClassName =
+    "flex flex-col gap-4 rounded-2xl border border-border-subtle bg-white p-5 shadow-sm transition-colors";
+  const formClassName = className ? `${baseFormClassName} ${className}` : baseFormClassName;
 
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-3 rounded-2xl border border-border-subtle bg-white p-4 shadow-sm"
+      className={formClassName}
     >
       <textarea
         value={value}
@@ -88,16 +96,16 @@ export function ChatComposer(props: ChatComposerProps): JSX.Element {
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         maxLength={PROMPT_MAX_LENGTH}
-        className="min-h-[120px] w-full resize-y rounded-xl border border-border-subtle bg-surface-subtle px-4 py-3 text-sm text-text-primary shadow-inner focus:border-primary focus:outline-none"
+        className="min-h-[136px] w-full resize-y rounded-xl border border-border-subtle bg-surface-subtle px-4 py-3 text-sm text-text-primary transition focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
         disabled={isDisabled}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
-          className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
             mentorMode
-              ? "border-primary bg-primary-muted text-primary"
+              ? "border-primary bg-primary text-primary-foreground shadow-sm"
               : "border-border-subtle bg-surface-subtle text-text-secondary hover:text-text-primary"
           }`}
           aria-pressed={mentorMode}
@@ -117,10 +125,12 @@ export function ChatComposer(props: ChatComposerProps): JSX.Element {
         </div>
       </div>
 
-      <p className="text-xs text-text-secondary">{mentorDescription}</p>
-      <p className={`text-xs ${limitReached ? "text-danger" : isAwaitingResponse ? "text-primary" : "text-text-secondary"}`}>
-        {helperText}
-      </p>
+      {mentorMode ? <p className="text-xs text-text-secondary leading-relaxed">{mentorDescription}</p> : null}
+      {helperText ? (
+        <p className={`text-xs ${limitReached ? "text-danger" : isAwaitingResponse ? "text-primary" : "text-text-secondary"}`}>
+          {helperText}
+        </p>
+      ) : null}
       {error ? <p className="text-xs text-danger">{error}</p> : null}
     </form>
   );

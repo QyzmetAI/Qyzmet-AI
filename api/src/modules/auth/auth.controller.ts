@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Logger, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
 import { User, UserRole } from '@prisma/client';
@@ -51,6 +51,8 @@ export class LocalLoginResponseDto {
 @ApiTags('auth')
 @Controller({ path: 'auth', version: '1' })
 export class AuthController {
+  private readonly logger = new Logger(AuthController.name);
+
   constructor(private readonly sessionsService: SessionsService) {}
 
   @Public()
@@ -64,10 +66,17 @@ export class AuthController {
     const userAgentHeader = req.headers['user-agent'];
     const userAgent = Array.isArray(userAgentHeader) ? userAgentHeader[0] : userAgentHeader ?? undefined;
 
-    const tokens = await this.sessionsService.issueNewSession(user, {
-      ip: req.ip,
-      userAgent,
-    });
+    let tokens;
+
+    try {
+      tokens = await this.sessionsService.issueNewSession(user, {
+        ip: req.ip,
+        userAgent,
+      });
+    } catch (error) {
+      this.logger.error('Ошибка при создании сессии', error as Error);
+      throw error;
+    }
 
     return {
       success: true,

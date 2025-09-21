@@ -1,7 +1,7 @@
 import { Global, Injectable, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { plainToInstance, Transform } from 'class-transformer';
-import { IsBoolean, IsInt, IsOptional, IsString, IsUrl, Max, Min, MinLength, validateSync } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, IsUrl, Length, Max, Min, MinLength, validateSync } from 'class-validator';
 
 type RawConfig = Record<string, unknown>;
 
@@ -15,6 +15,32 @@ class EnvironmentVariables {
   @IsOptional()
   @IsString()
   API_CORS_ORIGINS?: string;
+
+  @IsOptional()
+  @IsString()
+  DEV_ADMIN_USERNAME?: string;
+
+  @IsOptional()
+  @IsString()
+  DEV_ADMIN_PASSWORD?: string;
+
+  @IsOptional()
+  @IsString()
+  DEV_ADMIN_FULL_NAME?: string;
+
+  @IsOptional()
+  @IsString()
+  DEV_ADMIN_EMAIL?: string;
+
+  @IsOptional()
+  @IsString()
+  @Length(12, 12)
+  DEV_ADMIN_IIN?: string;
+
+  @Transform(({ value }) => value === 'true')
+  @IsBoolean()
+  @IsOptional()
+  DEV_ADMIN_FORCE_RESET = false;
 
   @Transform(({ value }) => value === 'true')
   @IsBoolean()
@@ -117,6 +143,15 @@ function validate(config: RawConfig): EnvironmentVariables {
   return validatedConfig;
 }
 
+export interface DevAdminConfig {
+  username: string;
+  password: string;
+  fullName: string;
+  email: string;
+  iin: string;
+  forceReset: boolean;
+}
+
 @Injectable()
 export class AppConfigService {
   constructor(private readonly configService: ConfigService<EnvironmentVariables, true>) {}
@@ -132,7 +167,9 @@ export class AppConfigService {
   get corsOrigins(): string[] {
     const origins = this.configService.get<string>('API_CORS_ORIGINS', { infer: true });
 
-    return (origins ?? 'http://localhost:3000')
+    const defaultOrigins = 'http://localhost:3000,http://localhost:3001,http://127.0.0.1:3000,http://127.0.0.1:3001';
+
+    return (origins ?? defaultOrigins)
       .split(',')
       .map((origin) => origin.trim())
       .filter(Boolean);
@@ -176,6 +213,17 @@ export class AppConfigService {
 
   get minioUseSsl(): boolean {
     return this.configService.get<boolean>('MINIO_USE_SSL', { infer: true });
+  }
+
+  get devAdmin(): DevAdminConfig {
+    return {
+      username: this.configService.get<string>('DEV_ADMIN_USERNAME', { infer: true }) ?? 'admin',
+      password: this.configService.get<string>('DEV_ADMIN_PASSWORD', { infer: true }) ?? 'DevPass12345!',
+      fullName: this.configService.get<string>('DEV_ADMIN_FULL_NAME', { infer: true }) ?? 'Dev Administrator',
+      email: this.configService.get<string>('DEV_ADMIN_EMAIL', { infer: true }) ?? 'admin@example.com',
+      iin: this.configService.get<string>('DEV_ADMIN_IIN', { infer: true }) ?? '000000000001',
+      forceReset: this.configService.get<boolean>('DEV_ADMIN_FORCE_RESET', { infer: true }) ?? false,
+    };
   }
 
   get minioAccessKey(): string {

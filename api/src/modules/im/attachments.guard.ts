@@ -30,10 +30,10 @@ export class AttachmentsGuard implements CanActivate {
       if (!a || typeof a !== 'object' || !a.type) {
         throw new BadRequestException('Некорректное вложение');
       }
-      if (a.type === 'template' && !a.templateId) {
+      if (a.type === ImAttachmentType.TEMPLATE && !a.templateId) {
         throw new BadRequestException('templateId обязателен для type=template');
       }
-      if (a.type === 'ai_message' && (!a.chatId || !a.chatMessageId)) {
+      if (a.type === ImAttachmentType.AI_MESSAGE && (!a.chatId || !a.chatMessageId)) {
         throw new BadRequestException('chatId и chatMessageId обязательны для type=ai_message');
       }
     }
@@ -43,4 +43,3 @@ export class AttachmentsGuard implements CanActivate {
     return true;
   }
 }
-

@@ -65,7 +65,7 @@ export class ImService {
     if (!attachments || attachments.length === 0) return;
 
     for (const a of attachments) {
-      if (a.type === 'template') {
+      if (a.type === ImAttachmentType.TEMPLATE) {
         if (!a.templateId) {
           throw new BadRequestException('templateId обязателен для type=template');
         }
@@ -73,7 +73,7 @@ export class ImService {
         await this.templates.getTemplateById(a.templateId);
       }
 
-      if (a.type === 'ai_message') {
+      if (a.type === ImAttachmentType.AI_MESSAGE) {
         if (!a.chatId || !a.chatMessageId) {
           throw new BadRequestException('chatId и chatMessageId обязательны для type=ai_message');
         }

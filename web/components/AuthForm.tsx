@@ -196,21 +196,11 @@ export function AuthForm(): JSX.Element {
     [extractError, handleIdentitySubmit, handlePasswordSubmit, method, resetFeedback],
   );
 
-  const captchaPlaceholder = useMemo(
-    () => (
-      <div className="flex h-16 w-full items-center justify-center rounded-md border border-dashed border-border-subtle bg-surface-subtle text-sm text-text-muted">
-        {t("auth.captcha.placeholder")}
-      </div>
-    ),
-    [t],
-  );
-
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2 text-center">
+      <header className="flex flex-col gap-1 text-center">
         <span className="text-sm font-semibold text-primary">Qyzmet AI</span>
         <h1 className="text-2xl font-semibold text-text-primary">{t("auth.headline")}</h1>
-        <p className="text-sm text-text-secondary">{t("auth.subhead")}</p>
       </header>
 
       <div className="flex items-center justify-between rounded-2xl bg-surface-subtle p-1">
@@ -221,9 +211,7 @@ export function AuthForm(): JSX.Element {
               key={option.id}
               type="button"
               className={`flex-1 rounded-2xl px-4 py-3 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                isActive
-                  ? "bg-white text-text-primary shadow-sm"
-                  : "text-text-secondary hover:text-text-primary"
+                isActive ? "bg-white text-text-primary shadow-sm" : "text-text-secondary hover:text-text-primary"
               }`}
               onClick={() => {
                 resetFeedback();
@@ -257,7 +245,6 @@ export function AuthForm(): JSX.Element {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            {captchaPlaceholder}
           </>
         ) : (
           <>
@@ -286,7 +273,6 @@ export function AuthForm(): JSX.Element {
               placeholder={t("auth.fields.departmentId.placeholder")}
               value={departmentId}
               onChange={(event) => setDepartmentId(event.target.value)}
-              description={t("auth.fields.departmentId.description")}
             />
           </>
         )}
@@ -317,11 +303,6 @@ export function AuthForm(): JSX.Element {
           <span className={isSubmitting ? "opacity-0" : ""}>{t(`auth.submit.${method}`)}</span>
         </button>
       </form>
-
-      <footer className="space-y-2 text-center text-xs text-text-muted">
-        <p>{t("auth.disclaimer")}</p>
-        <p>{t("auth.support")}</p>
-      </footer>
     </div>
   );
 }

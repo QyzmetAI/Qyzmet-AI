@@ -29,7 +29,7 @@ async function mockLoginAndChats(page: Page, opts?: { chatId?: string; lang?: 'R
   });
 
   // Chats bootstrap after redirect
-  await page.route('**/api/chats', async (route, request) => {
+  await page.route('**/v1/chats', async (route, request) => {
     if (request.method() === 'POST') {
       await route.fulfill({
         status: 200,
@@ -41,7 +41,7 @@ async function mockLoginAndChats(page: Page, opts?: { chatId?: string; lang?: 'R
     await route.continue();
   });
 
-  await page.route(`**/api/chats/${chatId}/messages`, async (route, request) => {
+  await page.route(`**/v1/chats/${chatId}/messages`, async (route, request) => {
     if (request.method() === 'GET') {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) });
       return;
@@ -74,4 +74,3 @@ test('Логин и переключение RU/KZ', async ({ page }) => {
   const titleRu = page.getByRole('heading', { name: 'Диалоги' });
   await expect(titleKz.or(titleRu)).toBeVisible();
 });
-

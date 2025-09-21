@@ -1,9 +1,10 @@
 import { Injectable, Logger, UnauthorizedException, HttpException, HttpStatus } from '@nestjs/common';
-import { User } from '@prisma/client';
+import { LanguageCode, User, UserRole } from '@prisma/client';
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 
-import type { UsersService } from '../users/users.service';
+import { UsersService, UpdateUserInput } from '../users/users.service';
+import { AppConfigService } from '../../config/config.module';
 import { assertPasswordPolicy } from './password.policy';
 
 const scrypt = promisify(scryptCallback);
@@ -34,7 +35,10 @@ export class AuthService {
   private readonly failedAttempts = new Map<string, FailedAttemptState>();
   private readonly rateLimits = new Map<string, RateLimitState>();
 
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly configService: AppConfigService,
+  ) {}
 
   async hashPassword(password: string): Promise<string> {
     assertPasswordPolicy(password);
@@ -54,7 +58,7 @@ export class AuthService {
 
     this.enforceRateLimit(context.ip ?? 'unknown');
 
-    const user = await this.usersService.getUserByUsername(normalizedUsername);
+    let user = await this.usersService.getUserByUsername(normalizedUsername);
     const now = Date.now();
 
     if (user?.lockedUntil && user.lockedUntil.getTime() > now) {
@@ -63,21 +67,83 @@ export class AuthService {
       throw new HttpException({ message: 'Учетная запись временно заблокирована', retry_after: retryAfter }, 423);
     }
 
+    if ((!user || !user.passwordHash) && (await this.tryEnsureDevAdmin(normalizedUsername, password, user ?? null))) {
+      user = await this.usersService.getUserByUsername(normalizedUsername);
+    }
+
     if (!user || !user.passwordHash) {
       await this.registerFailure(normalizedUsername, user ?? null);
       throw new UnauthorizedException('Неверные учетные данные');
     }
 
-    const passwordValid = await this.verifyPassword(user.passwordHash, password);
+    let passwordValid = await this.verifyPassword(user.passwordHash, password);
 
     if (!passwordValid) {
-      await this.registerFailure(normalizedUsername, user);
+      const devSynced = await this.tryEnsureDevAdmin(normalizedUsername, password, user);
+      if (devSynced) {
+        user = await this.usersService.getUserByUsername(normalizedUsername);
+        passwordValid = user?.passwordHash ? await this.verifyPassword(user.passwordHash, password) : false;
+      }
+    }
+
+    if (!passwordValid || !user) {
+      await this.registerFailure(normalizedUsername, user ?? null);
       throw new UnauthorizedException('Неверные учетные данные');
     }
 
     await this.resetFailures(normalizedUsername, user);
 
     return user;
+  }
+
+  private get isProduction(): boolean {
+    return process.env.NODE_ENV === 'production';
+  }
+
+  private async tryEnsureDevAdmin(username: string, password: string, existing: User | null): Promise<User | null> {
+    if (this.isProduction) {
+      return null;
+    }
+
+    const dev = this.configService.devAdmin;
+    if (username !== dev.username.trim() || password !== dev.password) {
+      return null;
+    }
+
+    const passwordHash = await this.hashPassword(dev.password);
+
+    if (!existing) {
+      return this.usersService.createUser({
+        username: username.trim(),
+        passwordHash,
+        fullName: dev.fullName,
+        iin: dev.iin,
+        email: dev.email,
+        role: UserRole.ADMIN,
+        langPref: LanguageCode.RU,
+      });
+    }
+
+    const updates: UpdateUserInput = {
+      passwordHash,
+      role: UserRole.ADMIN,
+      lockedUntil: null,
+    };
+
+    if (dev.fullName && existing.fullName !== dev.fullName) {
+      updates.fullName = dev.fullName;
+    }
+
+    if (dev.email && existing.email !== dev.email.toLowerCase()) {
+      updates.email = dev.email;
+    }
+
+    if (existing.langPref !== LanguageCode.RU) {
+      updates.langPref = LanguageCode.RU;
+    }
+
+    await this.usersService.updateUser(existing.id, updates);
+    return this.usersService.getUserById(existing.id);
   }
 
   private enforceRateLimit(key: string): void {
@@ -151,4 +217,3 @@ export class AuthService {
     return timingSafeEqual(storedKey, derivedKey);
   }
 }
-

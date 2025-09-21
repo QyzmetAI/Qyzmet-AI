@@ -4,8 +4,8 @@ import { Session, User, UserRole } from '@prisma/client';
 import { createHash, randomUUID } from 'node:crypto';
 import Redis from 'ioredis';
 
-import type { AppConfigService } from '../../config/config.module';
-import type { UsersService } from '../users/users.service';
+import { AppConfigService } from '../../config/config.module';
+import { UsersService } from '../users/users.service';
 
 const ACCESS_REVOKED_PREFIX = 'auth:revoked:access:';
 const REFRESH_REVOKED_PREFIX = 'auth:revoked:refresh:';
@@ -270,35 +270,35 @@ export class SessionsService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async createAccessToken(user: User, sessionId: string): Promise<string> {
+    const issuedAt = Math.floor(Date.now() / 1000);
     const payload: AccessJwtPayload = {
       sub: user.id,
       sid: sessionId,
       role: user.role,
       jti: randomUUID(),
       type: 'access',
-      iat: Math.floor(Date.now() / 1000),
-      exp: Math.floor(Date.now() / 1000) + this.configService.jwtAccessTtlSeconds,
+      iat: issuedAt,
+      exp: issuedAt + this.configService.jwtAccessTtlSeconds,
     };
 
     return this.jwtService.signAsync(payload, {
       secret: this.configService.jwtAccessSecret,
-      expiresIn: this.configService.jwtAccessTtlSeconds,
     });
   }
 
   private async createRefreshToken(userId: string, sessionId: string): Promise<string> {
+    const issuedAt = Math.floor(Date.now() / 1000);
     const payload: RefreshJwtPayload = {
       sub: userId,
       sid: sessionId,
       jti: randomUUID(),
       type: 'refresh',
-      iat: Math.floor(Date.now() / 1000),
-      exp: Math.floor(Date.now() / 1000) + this.configService.jwtRefreshTtlSeconds,
+      iat: issuedAt,
+      exp: issuedAt + this.configService.jwtRefreshTtlSeconds,
     };
 
     return this.jwtService.signAsync(payload, {
       secret: this.configService.jwtRefreshSecret,
-      expiresIn: this.configService.jwtRefreshTtlSeconds,
     });
   }
 

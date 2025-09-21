@@ -26,17 +26,17 @@ type MarkerConfig = {
 };
 
 const MARKERS: MarkerConfig[] = [
-  { token: "[SIGN]", i18nKey: "canvas.editor.markers.sign", fallback: "Подпись" },
-  { token: "[STAMP]", i18nKey: "canvas.editor.markers.stamp", fallback: "Штамп" },
-  { token: "[ATTACH]", i18nKey: "canvas.editor.markers.attach", fallback: "Вложение" },
-  { token: "[PAGEBREAK]", i18nKey: "canvas.editor.markers.pagebreak", fallback: "Разрыв страницы" },
-  { token: "[CIT:n]", i18nKey: "canvas.editor.markers.citation", fallback: "Цитата", dynamic: true },
+  { token: "[SIGN]", i18nKey: "canvas.editor.markers.sign", fallback: "РџРѕРґРїРёСЃСЊ" },
+  { token: "[STAMP]", i18nKey: "canvas.editor.markers.stamp", fallback: "РЁС‚Р°РјРї" },
+  { token: "[ATTACH]", i18nKey: "canvas.editor.markers.attach", fallback: "Р’Р»РѕР¶РµРЅРёРµ" },
+  { token: "[PAGEBREAK]", i18nKey: "canvas.editor.markers.pagebreak", fallback: "Р Р°Р·СЂС‹РІ СЃС‚СЂР°РЅРёС†С‹" },
+  { token: "[CIT:n]", i18nKey: "canvas.editor.markers.citation", fallback: "Р¦РёС‚Р°С‚Р°", dynamic: true },
 ];
 
 const MAX_CHARACTERS = 12000;
 
 const normalizeMarkers = (markdown: string): string =>
-  markdown.replace(/\\\[(SIGN|STAMP|ATTACH|PAGEBREAK|CIT:[0-9]+)\\\]/g, "[$1]");
+  markdown.replace(/\[(SIGN|STAMP|ATTACH|PAGEBREAK|CIT:[0-9]+)\]/g, "[$1]");
 
 const markdownToHtml = (markdown: string): string => {
   const trimmed = markdown?.trim();
@@ -78,7 +78,7 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
       }),
       Placeholder.configure({
         placeholder: t("canvas.editor.placeholder", {
-          defaultValue: "Редактируйте текст наставника, форматирование сохранится при экспорте",
+          defaultValue: "Р РµРґР°РєС‚РёСЂСѓР№С‚Рµ С‚РµРєСЃС‚ РЅР°СЃС‚Р°РІРЅРёРєР°, С„РѕСЂРјР°С‚РёСЂРѕРІР°РЅРёРµ СЃРѕС…СЂР°РЅРёС‚СЃСЏ РїСЂРё СЌРєСЃРїРѕСЂС‚Рµ",
         }),
       }),
       CharacterCount.configure({ limit: MAX_CHARACTERS }),
@@ -144,7 +144,7 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
 
         const raw = window.prompt(
           t("canvas.editor.markerPrompt", {
-            defaultValue: "Укажите номер цитаты, например 1",
+            defaultValue: "РЈРєР°Р¶РёС‚Рµ РЅРѕРјРµСЂ С†РёС‚Р°С‚С‹, РЅР°РїСЂРёРјРµСЂ 1",
           }),
         );
 
@@ -166,7 +166,7 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
     return (
       <div className="flex min-h-[360px] items-center justify-center rounded-2xl border border-border-subtle bg-white shadow-sm">
         <span className="text-sm text-text-secondary">
-          {t("canvas.editor.loading", { defaultValue: "Редактор загружается" })}
+          {t("canvas.editor.loading", { defaultValue: "Р РµРґР°РєС‚РѕСЂ Р·Р°РіСЂСѓР¶Р°РµС‚СЃСЏ" })}
         </span>
       </div>
     );
@@ -191,7 +191,7 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
                   ? "bg-primary text-primary-foreground"
                   : "hover:bg-primary-muted hover:text-primary",
               )}
-              aria-label={`${t("canvas.editor.toolbar.heading", { defaultValue: "Заголовок" })} ${level}`}
+              aria-label={`${t("canvas.editor.toolbar.heading", { defaultValue: "Р—Р°РіРѕР»РѕРІРѕРє" })} ${level}`}
             >
               H{level}
             </button>
@@ -209,7 +209,7 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
             disabled={readOnly || isBusy}
           >
             <span className="font-semibold">B</span>
-            <span className="sr-only">{t("canvas.editor.toolbar.bold", { defaultValue: "Полужирный" })}</span>
+            <span className="sr-only">{t("canvas.editor.toolbar.bold", { defaultValue: "РџРѕР»СѓР¶РёСЂРЅС‹Р№" })}</span>
           </Button>
           <Button
             type="button"
@@ -219,7 +219,7 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
             disabled={readOnly || isBusy}
           >
             <span className="italic">I</span>
-            <span className="sr-only">{t("canvas.editor.toolbar.italic", { defaultValue: "Курсив" })}</span>
+            <span className="sr-only">{t("canvas.editor.toolbar.italic", { defaultValue: "РљСѓСЂСЃРёРІ" })}</span>
           </Button>
           <Button
             type="button"
@@ -229,7 +229,7 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
             disabled={readOnly || isBusy}
           >
             <span className="line-through">S</span>
-            <span className="sr-only">{t("canvas.editor.toolbar.strike", { defaultValue: "Зачеркнутый" })}</span>
+            <span className="sr-only">{t("canvas.editor.toolbar.strike", { defaultValue: "Р—Р°С‡РµСЂРєРЅСѓС‚С‹Р№" })}</span>
           </Button>
         </div>
 
@@ -244,7 +244,7 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
             disabled={readOnly || isBusy}
           >
             <span className="font-semibold">-</span>
-            <span className="sr-only">{t("canvas.editor.toolbar.bullet", { defaultValue: "Маркированный список" })}</span>
+            <span className="sr-only">{t("canvas.editor.toolbar.bullet", { defaultValue: "РњР°СЂРєРёСЂРѕРІР°РЅРЅС‹Р№ СЃРїРёСЃРѕРє" })}</span>
           </Button>
           <Button
             type="button"
@@ -254,7 +254,7 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
             disabled={readOnly || isBusy}
           >
             <span className="font-semibold">1.</span>
-            <span className="sr-only">{t("canvas.editor.toolbar.ordered", { defaultValue: "Нумерованный список" })}</span>
+            <span className="sr-only">{t("canvas.editor.toolbar.ordered", { defaultValue: "РќСѓРјРµСЂРѕРІР°РЅРЅС‹Р№ СЃРїРёСЃРѕРє" })}</span>
           </Button>
         </div>
 
@@ -285,16 +285,17 @@ export function CanvasEditor(props: CanvasEditorProps): JSX.Element {
       <div className="flex items-center justify-between text-xs text-text-secondary">
         <span>
           {t("canvas.editor.help", {
-            defaultValue: "Редактируйте только текст наставника. Маркеры помогают при экспорте.",
+            defaultValue: "Р РµРґР°РєС‚РёСЂСѓР№С‚Рµ С‚РѕР»СЊРєРѕ С‚РµРєСЃС‚ РЅР°СЃС‚Р°РІРЅРёРєР°. РњР°СЂРєРµСЂС‹ РїРѕРјРѕРіР°СЋС‚ РїСЂРё СЌРєСЃРїРѕСЂС‚Рµ.",
           })}
         </span>
         <span>
           {t("canvas.editor.characters", {
             count: characterCount,
-            defaultValue: "{{count}} символов",
+            defaultValue: "{{count}} СЃРёРјРІРѕР»РѕРІ",
           })}
         </span>
       </div>
     </div>
   );
 }
+

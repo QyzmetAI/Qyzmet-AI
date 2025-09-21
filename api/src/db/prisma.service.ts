@@ -45,9 +45,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   async enableShutdownHooks(app: INestApplication): Promise<void> {
     app.enableShutdownHooks();
 
-    // @ts-ignore: тип событий Prisma $on конфликтует под ts-jest
-    this.$on('beforeExit', async () => {
-      this.logger.log('Prisma shuts down, closing Nest');
+    process.once('beforeExit', async () => {
+      this.logger.log('Process beforeExit event triggered, closing Nest');
       await app.close();
     });
   }

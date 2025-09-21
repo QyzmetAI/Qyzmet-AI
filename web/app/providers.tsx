@@ -3,7 +3,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from "react";
 import { I18nextProvider } from "react-i18next";
 
-import { createI18nClient, FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES, type AppLanguage } from "@qyzmet/i18n";
+import { FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES, type AppLanguage } from "@qyzmet/i18n";
+import { createI18nClient } from "@qyzmet/i18n/react";
 import { initWebTelemetry } from "../lib/telemetry"; // легкая инициализация OTEL
 
 const STORAGE_KEY = "qyzmet:language";

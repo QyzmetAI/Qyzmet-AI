@@ -62,7 +62,7 @@ export default function CanvasMessagePage({ params }: PageProps): JSX.Element {
     setError(null);
 
     try {
-      const response = await apiClient.get<CanvasMessageResponse>(`/api/chats/messages/${messageId}`);
+      const response = await apiClient.get<CanvasMessageResponse>(`/v1/chats/messages/${messageId}`);
       const data = response.data;
       const role = (data.role ?? "").toString().toLowerCase();
 
@@ -71,7 +71,11 @@ export default function CanvasMessagePage({ params }: PageProps): JSX.Element {
         setMeta({});
         setInitialContent("");
         setContent("");
-        setError(t("canvas.page.state.notAssistant", { defaultValue: "Редактировать можно только ответы наставника." }));
+        setError(
+          t("canvas.page.state.notAssistant", {
+            defaultValue: "Р РµРґР°РєС‚РёСЂРѕРІР°С‚СЊ РјРѕР¶РЅРѕ С‚РѕР»СЊРєРѕ РѕС‚РІРµС‚С‹ РЅР°СЃС‚Р°РІРЅРёРєР°.",
+          }),
+        );
         return;
       }
 
@@ -82,14 +86,14 @@ export default function CanvasMessagePage({ params }: PageProps): JSX.Element {
       setInitialContent(normalizedContent);
       setContent(normalizedContent);
     } catch (unknownError) {
-      let messageText = t("canvas.page.state.error", { defaultValue: "Не удалось загрузить сообщение" });
+      let messageText = t("canvas.page.state.error", { defaultValue: "РќРµ СѓРґР°Р»РѕСЃСЊ Р·Р°РіСЂСѓР·РёС‚СЊ СЃРѕРѕР±С‰РµРЅРёРµ" });
 
       if (unknownError instanceof AxiosError) {
         const status = unknownError.response?.status ?? null;
         if (status === 404) {
-          messageText = t("canvas.page.state.notFound", { defaultValue: "Сообщение не найдено или удалено." });
-        } else if (typeof unknownError.response?.data?.message === "string") {
-          messageText = unknownError.response.data.message;
+          messageText = t("canvas.page.state.notFound", { defaultValue: "РЎРѕРѕР±С‰РµРЅРёРµ РЅРµ РЅР°Р№РґРµРЅРѕ РёР»Рё СѓРґР°Р»РµРЅРѕ." });
+        } else if (typeof (unknownError.response?.data as any)?.message === "string") {
+          messageText = (unknownError.response!.data as any).message as string;
         }
       }
 
@@ -136,7 +140,7 @@ export default function CanvasMessagePage({ params }: PageProps): JSX.Element {
 
   const title = t("canvas.page.title", { defaultValue: "Canvas" });
   const subtitle = t("canvas.page.subtitle", {
-    defaultValue: "Редактируйте ответ наставника, добавляйте маркеры и стили перед экспортом.",
+    defaultValue: "Р РµРґР°РєС‚РёСЂСѓР№С‚Рµ РѕС‚РІРµС‚ РЅР°СЃС‚Р°РІРЅРёРєР°, РґРѕР±Р°РІР»СЏР№С‚Рµ РјР°СЂРєРµСЂС‹ Рё СЃС‚РёР»Рё РїРµСЂРµРґ СЌРєСЃРїРѕСЂС‚РѕРј.",
   });
 
   return (
@@ -147,7 +151,7 @@ export default function CanvasMessagePage({ params }: PageProps): JSX.Element {
           <p className="max-w-3xl text-sm text-text-secondary">{subtitle}</p>
         </div>
         <Button type="button" variant="secondary" onClick={handleBack}>
-          {t("canvas.page.back", { defaultValue: "К чатам" })}
+          {t("canvas.page.back", { defaultValue: "Рљ С‡Р°С‚Р°Рј" })}
         </Button>
       </header>
 
@@ -155,7 +159,7 @@ export default function CanvasMessagePage({ params }: PageProps): JSX.Element {
         <section className="flex min-h-[320px] items-center justify-center rounded-2xl border border-border-subtle bg-white shadow-sm">
           <div className="flex items-center gap-3 text-text-secondary">
             <span className="inline-flex h-6 w-6 animate-spin rounded-full border-2 border-primary/30 border-t-primary" aria-hidden />
-            <span>{t("canvas.page.state.loading", { defaultValue: "Загружаем данные сообщения..." })}</span>
+            <span>{t("canvas.page.state.loading", { defaultValue: "Р—Р°РіСЂСѓР¶Р°РµРј РґР°РЅРЅС‹Рµ СЃРѕРѕР±С‰РµРЅРёСЏ..." })}</span>
           </div>
         </section>
       ) : error ? (
@@ -163,10 +167,10 @@ export default function CanvasMessagePage({ params }: PageProps): JSX.Element {
           <p className="text-base font-medium">{error}</p>
           <div className="flex flex-wrap items-center justify-center gap-3">
             <Button type="button" variant="danger" onClick={() => void fetchMessage()}>
-              {t("canvas.page.state.retry", { defaultValue: "Повторить" })}
+              {t("canvas.page.state.retry", { defaultValue: "РџРѕРІС‚РѕСЂРёС‚СЊ" })}
             </Button>
             <Button type="button" variant="ghost" onClick={handleBack}>
-              {t("canvas.page.back", { defaultValue: "К чатам" })}
+              {t("canvas.page.back", { defaultValue: "Рљ С‡Р°С‚Р°Рј" })}
             </Button>
           </div>
         </section>
@@ -177,29 +181,27 @@ export default function CanvasMessagePage({ params }: PageProps): JSX.Element {
               <div className="flex flex-col gap-1">
                 {formattedDate ? (
                   <p className="text-sm font-medium text-text-primary">
-                    {t("canvas.page.info.generatedAt", { defaultValue: "Ответ получен {{date}}", date: formattedDate })}
+                    {t("canvas.page.info.generatedAt", { defaultValue: "РћС‚РІРµС‚ РїРѕР»СѓС‡РµРЅ {{date}}", date: formattedDate })}
                   </p>
                 ) : null}
                 <p className="text-xs text-text-secondary">
                   {t("canvas.page.unsaved", {
-                    defaultValue: "Изменения сохраняются локально. Экспорт и сохранение появятся позже.",
+                    defaultValue: "РР·РјРµРЅРµРЅРёСЏ СЃРѕС…СЂР°РЅСЏСЋС‚СЃСЏ Р»РѕРєР°Р»СЊРЅРѕ. Р­РєСЃРїРѕСЂС‚ Рё СЃРѕС…СЂР°РЅРµРЅРёРµ РїРѕСЏРІСЏС‚СЃСЏ РїРѕР·Р¶Рµ.",
                   })}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {meta.archived ? (
-                  <span className="chip text-xs">
-                    {t("canvas.page.info.archived", { defaultValue: "В архиве" })}
-                  </span>
+                  <span className="chip text-xs">{t("canvas.page.info.archived", { defaultValue: "Р’ Р°СЂС…РёРІРµ" })}</span>
                 ) : null}
                 {meta.reported ? (
                   <span className="chip text-xs text-warning">
-                    {t("canvas.page.info.reported", { defaultValue: "Помечено жалобой" })}
+                    {t("canvas.page.info.reported", { defaultValue: "РџРѕРјРµС‡РµРЅРѕ Р¶Р°Р»РѕР±РѕР№" })}
                   </span>
                 ) : null}
                 {isDirty ? (
                   <Button type="button" variant="ghost" size="sm" onClick={handleReset}>
-                    {t("canvas.page.actions.reset", { defaultValue: "Вернуть оригинал" })}
+                    {t("canvas.page.actions.reset", { defaultValue: "Р’РµСЂРЅСѓС‚СЊ РѕСЂРёРіРёРЅР°Р»" })}
                   </Button>
                 ) : null}
               </div>
@@ -212,3 +214,4 @@ export default function CanvasMessagePage({ params }: PageProps): JSX.Element {
     </main>
   );
 }
+

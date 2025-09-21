@@ -47,7 +47,7 @@ test('Чаты: лимит 10, deep-links и локальная отправка
   let userCount = 0;
 
   // Создание чата
-  await page.route('**/api/chats', async (route, request) => {
+  await page.route('**/v1/chats', async (route, request) => {
     if (request.method() === 'POST') {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ id: chatId, lang: 'RU' }) });
       return;
@@ -56,7 +56,7 @@ test('Чаты: лимит 10, deep-links и локальная отправка
   });
 
   // Список сообщений
-  await page.route(`**/api/chats/${chatId}/messages`, async (route, request) => {
+  await page.route(`**/v1/chats/${chatId}/messages`, async (route, request) => {
     if (request.method() === 'GET') {
       await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(messages) });
       return;
@@ -93,7 +93,7 @@ test('Чаты: лимит 10, deep-links и локальная отправка
   });
 
   // Ответ модели (после каждого запроса добавляем ответ ассистента)
-  await page.route('**/api/llm/ask', async (route, request) => {
+  await page.route('**/v1/llm/ask', async (route, request) => {
     const payload = request.postDataJSON() as { prompt: string };
     const idx = messages.filter((m) => m.role === 'ASSISTANT').length + 1;
     const reply: ApiMessage = {
@@ -112,7 +112,7 @@ test('Чаты: лимит 10, deep-links и локальная отправка
   });
 
   // Canvas deep-link fetch
-  await page.route('**/api/chats/messages/*', async (route) => {
+  await page.route('**/v1/chats/messages/*', async (route) => {
     const url = new URL(route.request().url());
     const id = url.pathname.split('/').pop()!;
     const found = messages.find((m) => m.id === id);
@@ -158,4 +158,3 @@ test('Чаты: лимит 10, deep-links и локальная отправка
   await expect(page.getByText(/Лимит 10 сообщений исчерпан|10 хабарлама лимиті аяқталды/)).toBeVisible();
   await expect(page.getByRole('heading', { name: /Достигнут предел диалога|Диалог лимитіне жетті/ })).toBeVisible();
 });
-

@@ -175,7 +175,7 @@ export class TasksController {
       throw new ForbiddenException('Нет прав обновлять поля задачи');
     }
 
-    const data: Prisma.TaskUpdateInput = {};
+    const data: Prisma.TaskUncheckedUpdateInput = {};
     if (dto.title !== undefined) data.title = dto.title.trim();
     if (dto.assigneeId !== undefined) data.assigneeId = dto.assigneeId;
     if (dto.dueDate !== undefined) data.dueDate = dto.dueDate ? new Date(dto.dueDate) : null;
@@ -235,4 +235,3 @@ export class TasksController {
     };
   }
 }
-

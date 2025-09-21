@@ -1,11 +1,14 @@
 import { Strategy } from 'passport-strategy';
 import type { FastifyRequest } from 'fastify';
-import type { VerifiedCallback } from 'passport';
+
+type VerifyCallback = (error: unknown, user?: unknown, info?: unknown) => void;
+type VerifyFunction = (req: FastifyRequest, done: VerifyCallback) => void;
 
 export class RequestScopedStrategy extends Strategy {
-  private readonly verify: (req: FastifyRequest, done: VerifiedCallback) => void;
+  public name: string;
+  private readonly verify: VerifyFunction;
 
-  constructor(name: string, verify: (req: FastifyRequest, done: VerifiedCallback) => void) {
+  constructor(name: string, verify: VerifyFunction) {
     super();
 
     if (!verify) {
@@ -16,10 +19,11 @@ export class RequestScopedStrategy extends Strategy {
     this.verify = verify;
   }
 
-  authenticate(req: FastifyRequest): void {
-    const done: VerifiedCallback = (error, user, info) => {
+  override authenticate(req: any): void {
+    const fastifyRequest = req as FastifyRequest;
+    const done: VerifyCallback = (error, user, info) => {
       if (error) {
-        return this.error(error);
+        return this.error(error as Error);
       }
 
       if (!user) {
@@ -30,9 +34,9 @@ export class RequestScopedStrategy extends Strategy {
     };
 
     try {
-      this.verify(req, done);
+      this.verify(fastifyRequest, done);
     } catch (error) {
-      done(error as Error);
+      done(error);
     }
   }
 }

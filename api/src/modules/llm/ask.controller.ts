@@ -5,6 +5,7 @@ import {
   ForbiddenException,
   HttpCode,
   HttpStatus,
+  Logger,
   Post,
   Req,
   UnprocessableEntityException,
@@ -84,6 +85,8 @@ interface AskResponseDto {
 @Roles('employee', 'supervisor', 'admin')
 @Controller({ path: 'llm', version: '1' })
 export class AskController {
+  private readonly logger = new Logger(AskController.name);
+
   constructor(
     private readonly chatsService: ChatsService,
     private readonly templatesService: TemplatesService,
@@ -134,13 +137,27 @@ export class AskController {
         }
       }
 
-      const response = await this.inferWithSchemaRetry(requestPayload);
+      let response: LlmInferenceResponse;
+      let usedSimple = false;
+      try {
+        response = await this.inferWithSchemaRetry(requestPayload);
+      } catch (error) {
+        this.logger?.warn?.('Основной запрос к модели не удался, выполняем упрощённый режим', error as Error);
+        const simple = await this.llmClient.inferSimple({ prompt, lang: dto.lang });
+        response = {
+          answer_markdown: simple.answer_markdown,
+          citations: [],
+        };
+        usedSimple = true;
+      }
 
-      await this.ensureLanguage(response.answer_markdown, dto.lang);
-      if (templateSpec) {
-        this.ensureRequiredSections(response.answer_markdown, templateSpec.frontMatter.requiredSections ?? []);
-        this.ensureMaxLength(response.answer_markdown, templateSpec.frontMatter.maxLength);
-        this.ensureNoBannedPhrases(response.answer_markdown, templateSpec.frontMatter.bannedPhrases ?? []);
+      if (!usedSimple) {
+        await this.ensureLanguage(response.answer_markdown, dto.lang);
+        if (templateSpec) {
+          this.ensureRequiredSections(response.answer_markdown, templateSpec.frontMatter.requiredSections ?? []);
+          this.ensureMaxLength(response.answer_markdown, templateSpec.frontMatter.maxLength);
+          this.ensureNoBannedPhrases(response.answer_markdown, templateSpec.frontMatter.bannedPhrases ?? []);
+        }
       }
 
       const assistantMessage = await this.chatsService.createMessage({

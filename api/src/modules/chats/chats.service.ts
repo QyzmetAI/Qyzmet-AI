@@ -34,7 +34,7 @@ export interface CreateMessageInput {
   authorId?: string | null;
   role: ChatMessageRole;
   contentMarkdown: string;
-  meta?: Prisma.JsonValue | null;
+  meta?: Prisma.InputJsonValue | null;
   reported?: boolean;
 }
 
@@ -109,13 +109,16 @@ export class ChatsService {
       throw new BadRequestException('Требуется автор сообщения');
     }
 
+    const metaValue: Prisma.ChatMessageUncheckedCreateInput['meta'] =
+      payload.meta === null || payload.meta === undefined ? Prisma.JsonNull : payload.meta;
+
     const createInput: Prisma.ChatMessageUncheckedCreateInput = {
       id: payload.id,
       chatId: payload.chatId,
       authorId: payload.role === ChatMessageRole.USER ? payload.authorId! : null,
       role: payload.role,
       contentMarkdown: content,
-      meta: payload.meta ?? null,
+      meta: metaValue,
       reported: payload.reported ?? false,
     };
 
@@ -257,14 +260,18 @@ export class ChatsService {
   }
 
   private normalizeMessageMeta(meta: Prisma.JsonValue | null | undefined): MessageMeta {
-    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+    if (meta == null || (meta as any) === Prisma.JsonNull) {
+      return {} as MessageMeta;
+    }
+
+    if (typeof meta !== 'object' || Array.isArray(meta)) {
       return {} as MessageMeta;
     }
 
     return { ...(meta as Record<string, unknown>) } as MessageMeta;
   }
 
-  private prepareMeta(meta: MessageMeta): Prisma.JsonValue {
-    return JSON.parse(JSON.stringify(meta)) as Prisma.JsonValue;
+  private prepareMeta(meta: MessageMeta): Prisma.InputJsonValue {
+    return JSON.parse(JSON.stringify(meta)) as Prisma.InputJsonValue;
   }
 }

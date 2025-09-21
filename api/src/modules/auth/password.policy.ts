@@ -2,10 +2,10 @@ import { BadRequestException } from '@nestjs/common';
 
 export const PASSWORD_MIN_LENGTH = 12;
 
-const UPPER_REGEX = /\\p{Lu}/u;
-const LOWER_REGEX = /\\p{Ll}/u;
-const DIGIT_REGEX = /\\d/;
-const SPECIAL_REGEX = /[^\\p{L}\\d]/u;
+const UPPER_REGEX = /\p{Lu}/u;
+const LOWER_REGEX = /\p{Ll}/u;
+const DIGIT_REGEX = /\d/;
+const SPECIAL_REGEX = /[^\p{L}\d]/u;
 
 export interface PasswordPolicyResult {
   valid: boolean;
@@ -16,23 +16,23 @@ export function validatePasswordPolicy(password: string): PasswordPolicyResult {
   const errors: string[] = [];
 
   if (password.length < PASSWORD_MIN_LENGTH) {
-    errors.push('Ïàðîëü äîëæåí ñîäåðæàòü íå ìåíåå ' + PASSWORD_MIN_LENGTH + ' ñèìâîëîâ');
+    errors.push('ÐŸÐ°Ñ€Ð¾Ð»ÑŒ Ð´Ð¾Ð»Ð¶ÐµÐ½ ÑÐ¾Ð´ÐµÑ€Ð¶Ð°Ñ‚ÑŒ Ð½Ðµ Ð¼ÐµÐ½ÐµÐµ ' + PASSWORD_MIN_LENGTH + ' ÑÐ¸Ð¼Ð²Ð¾Ð»Ð¾Ð²');
   }
 
   if (!UPPER_REGEX.test(password)) {
-    errors.push('Ïàðîëü äîëæåí ñîäåðæàòü õîòÿ áû îäíó çàãëàâíóþ áóêâó');
+    errors.push('ÐŸÐ°Ñ€Ð¾Ð»ÑŒ Ð´Ð¾Ð»Ð¶ÐµÐ½ ÑÐ¾Ð´ÐµÑ€Ð¶Ð°Ñ‚ÑŒ Ñ…Ð¾Ñ‚Ñ Ð±Ñ‹ Ð¾Ð´Ð½Ñƒ Ð·Ð°Ð³Ð»Ð°Ð²Ð½ÑƒÑŽ Ð±ÑƒÐºÐ²Ñƒ');
   }
 
   if (!LOWER_REGEX.test(password)) {
-    errors.push('Ïàðîëü äîëæåí ñîäåðæàòü õîòÿ áû îäíó ñòðî÷íóþ áóêâó');
+    errors.push('ÐŸÐ°Ñ€Ð¾Ð»ÑŒ Ð´Ð¾Ð»Ð¶ÐµÐ½ ÑÐ¾Ð´ÐµÑ€Ð¶Ð°Ñ‚ÑŒ Ñ…Ð¾Ñ‚Ñ Ð±Ñ‹ Ð¾Ð´Ð½Ñƒ ÑÑ‚Ñ€Ð¾Ñ‡Ð½ÑƒÑŽ Ð±ÑƒÐºÐ²Ñƒ');
   }
 
   if (!DIGIT_REGEX.test(password)) {
-    errors.push('Ïàðîëü äîëæåí ñîäåðæàòü õîòÿ áû îäíó öèôðó');
+    errors.push('ÐŸÐ°Ñ€Ð¾Ð»ÑŒ Ð´Ð¾Ð»Ð¶ÐµÐ½ ÑÐ¾Ð´ÐµÑ€Ð¶Ð°Ñ‚ÑŒ Ñ…Ð¾Ñ‚Ñ Ð±Ñ‹ Ð¾Ð´Ð½Ñƒ Ñ†Ð¸Ñ„Ñ€Ñƒ');
   }
 
   if (!SPECIAL_REGEX.test(password)) {
-    errors.push('Ïàðîëü äîëæåí ñîäåðæàòü õîòÿ áû îäèí ñïåöèàëüíûé ñèìâîë');
+    errors.push('ÐŸÐ°Ñ€Ð¾Ð»ÑŒ Ð´Ð¾Ð»Ð¶ÐµÐ½ ÑÐ¾Ð´ÐµÑ€Ð¶Ð°Ñ‚ÑŒ Ñ…Ð¾Ñ‚Ñ Ð±Ñ‹ Ð¾Ð´Ð¸Ð½ ÑÐ¿ÐµÑ†Ð¸Ð°Ð»ÑŒÐ½Ñ‹Ð¹ ÑÐ¸Ð¼Ð²Ð¾Ð»');
   }
 
   return {
@@ -46,7 +46,7 @@ export function assertPasswordPolicy(password: string): void {
 
   if (!result.valid) {
     throw new BadRequestException({
-      message: 'Ïàðîëü íå ñîîòâåòñòâóåò ïîëèòèêå áåçîïàñíîñòè',
+      message: 'ÐŸÐ°Ñ€Ð¾Ð»ÑŒ Ð½Ðµ ÑÐ¾Ð¾Ñ‚Ð²ÐµÑ‚ÑÑ‚Ð²ÑƒÐµÑ‚ Ð¿Ð¾Ð»Ð¸Ñ‚Ð¸ÐºÐµ Ð±ÐµÐ·Ð¾Ð¿Ð°ÑÐ½Ð¾ÑÑ‚Ð¸',
       reasons: result.errors,
     });
   }

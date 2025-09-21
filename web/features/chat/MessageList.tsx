@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useMemo, useRef } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@qyzmet/ui";
@@ -80,7 +81,7 @@ export function MessageList(props: MessageListProps): JSX.Element {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[200px] items-center justify-center rounded-2xl border border-border-subtle bg-white shadow-sm">
+      <div className="flex min-h-[200px] items-center justify-center rounded-2xl border border-border-subtle bg-white">
         <div className="flex items-center gap-3 text-text-secondary">
           <span className="inline-flex h-6 w-6 animate-spin rounded-full border-2 border-primary/30 border-t-primary" aria-hidden />
           <span>{t("chat.state.loading", { defaultValue: copy.state.loading })}</span>
@@ -123,10 +124,11 @@ export function MessageList(props: MessageListProps): JSX.Element {
   return (
     <div
       ref={listRef}
-      className="relative flex max-h-[480px] flex-col gap-4 overflow-y-auto rounded-2xl border border-border-subtle bg-white p-4 shadow-sm"
+      className="relative flex min-h-0 flex-col gap-4 overflow-y-auto rounded-2xl border border-border-subtle bg-white p-5 shadow-sm"
       aria-live="polite"
     >
-      {messages.map((message) => {
+      <AnimatePresence initial={false}>
+        {messages.map((message) => {
         const meta = getMeta(message.meta);
         const isUser = message.role === "user";
         const isAssistant = message.role === "assistant";
@@ -161,9 +163,10 @@ export function MessageList(props: MessageListProps): JSX.Element {
               )
             : null;
 
+        const assistantBubbleStyles = "bg-surface-subtle text-text-primary border border-border-subtle";
         const bubbleStyles = isUser
-          ? "bg-primary text-white"
-          : "bg-surface-subtle text-text-primary" + (isArchived ? " border border-border-subtle opacity-80" : "");
+          ? "bg-primary text-primary-foreground shadow-sm"
+          : assistantBubbleStyles + (isArchived ? " opacity-80" : "");
 
         const actionDisabled = Boolean(pendingActions?.[message.id]);
 
@@ -173,7 +176,15 @@ export function MessageList(props: MessageListProps): JSX.Element {
         const deleteHandler = isAssistant && onDelete ? () => onDelete(message.id) : undefined;
 
         return (
-          <div key={message.id} className={`flex flex-col gap-2 ${alignment}`}>
+          <motion.div
+            key={message.id}
+            layout
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className={`flex flex-col gap-2 ${alignment}`}
+          >
             <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
               {mentorBadge}
               {archivedBadge}
@@ -211,9 +222,10 @@ export function MessageList(props: MessageListProps): JSX.Element {
                 disabled={actionDisabled}
               />
             ) : null}
-          </div>
+          </motion.div>
         );
       })}
+      </AnimatePresence>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { Public } from '../../common/decorators/public.decorator';
 
 import { SimulatedIdentityDto } from './dto/simulated-identity.dto';
 import { LocalLoginResponseDto } from './auth.controller';
+import { SessionsService } from './sessions.service';
 
 interface SimulatedAuthRequest extends FastifyRequest {
   user: User;
@@ -16,6 +17,8 @@ interface SimulatedAuthRequest extends FastifyRequest {
 @ApiTags('auth')
 @Controller({ path: 'auth', version: '1' })
 export class EcpAituController {
+  constructor(private readonly sessionsService: SessionsService) {}
+
   @Public()
   @UseGuards(AuthGuard('ecp'))
   @Post('ecp/login')
@@ -25,11 +28,7 @@ export class EcpAituController {
   async ecpLogin(@Body() _dto: SimulatedIdentityDto, @Req() req: SimulatedAuthRequest): Promise<LocalLoginResponseDto> {
     const user = req.user;
 
-    return {
-      success: true,
-      userId: user.id,
-      role: user.role,
-    };
+    return this.buildLoginResponse(user, req);
   }
 
   @Public()
@@ -41,10 +40,26 @@ export class EcpAituController {
   async aituLogin(@Body() _dto: SimulatedIdentityDto, @Req() req: SimulatedAuthRequest): Promise<LocalLoginResponseDto> {
     const user = req.user;
 
+    return this.buildLoginResponse(user, req);
+  }
+
+  private async buildLoginResponse(user: User, req: SimulatedAuthRequest): Promise<LocalLoginResponseDto> {
+    const userAgentHeader = req.headers['user-agent'];
+    const userAgent = Array.isArray(userAgentHeader) ? userAgentHeader[0] : userAgentHeader ?? undefined;
+
+    const tokens = await this.sessionsService.issueNewSession(user, {
+      ip: req.ip,
+      userAgent,
+    });
+
     return {
       success: true,
       userId: user.id,
       role: user.role,
+      expiresIn: tokens.accessTokenExpiresIn,
+      accessToken: tokens.accessToken,
+      refreshToken: tokens.refreshToken,
+      sessionId: tokens.sessionId,
     };
   }
 }

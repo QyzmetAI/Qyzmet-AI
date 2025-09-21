@@ -1,0 +1,31 @@
+# Базовые зависимости для пайплайна (MVP)
+# Примечание: версии можно зафиксировать при необходимости.
+tqdm
+requests
+httpx
+beautifulsoup4
+pydantic
+pandas
+numpy
+pyyaml
+regex
+langdetect
+matplotlib
+pyarrow
+# PDF
+PyMuPDF
+pdfminer.six
+# LLM / Embeddings
+torch
+transformers
+sentence_transformers
+accelerate
+bitsandbytes
+hf_transfer
+# Vector index
+faiss-cpu
+# Reranker (HF transformers)
+scikit-learn
+# API
+fastapi
+uvicorn

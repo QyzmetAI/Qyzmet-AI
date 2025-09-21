@@ -22,7 +22,7 @@ export default function RootLayout({
         <I18nProvider>
           <div className="flex min-h-screen flex-col">
             <header className="border-b border-border/60 bg-surface/80 backdrop-blur">
-              <div className="mx-auto flex w-full max-w-5xl justify-end px-6 py-4">
+              <div className="mx-auto flex w-full max-w-5xl justify-center px-6 py-3">
                 <LanguageToggle />
               </div>
             </header>

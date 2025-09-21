@@ -14,7 +14,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
-import { ImAttachmentType, ImConversation } from '@prisma/client';
+import { ImAttachmentType, ImConversation, ImMemberRole } from '@prisma/client';
 import { Type } from 'class-transformer';
 import { IsArray, IsEnum, IsOptional, IsString, IsUUID, MaxLength, MinLength, ValidateNested } from 'class-validator';
 import type { FastifyRequest } from 'fastify';
@@ -105,11 +105,11 @@ export class ImController {
 
     const conversation = await this.imService.createConversation({
       title: dto.title ?? null,
-      createdBy: userId,
+      createdById: userId,
     });
     await this.imService.addMembers([
-      { conversationId: conversation.id, userId, role: 'admin' },
-      ...uniqueMemberIds.map((id) => ({ conversationId: conversation.id, userId: id, role: 'member' as const })),
+      { conversationId: conversation.id, userId, role: ImMemberRole.ADMIN },
+      ...uniqueMemberIds.map((id) => ({ conversationId: conversation.id, userId: id, role: ImMemberRole.MEMBER })),
     ]);
 
     return conversation;
@@ -127,10 +127,10 @@ export class ImController {
 
     // Базовая валидация вложений (схема соответствует БД CHECK)
     (dto.attachments ?? []).forEach((a) => {
-      if (a.type === 'template' && !a.templateId) {
+      if (a.type === ImAttachmentType.TEMPLATE && !a.templateId) {
         throw new BadRequestException('templateId обязателен для type=template');
       }
-      if (a.type === 'ai_message' && (!a.chatId || !a.chatMessageId)) {
+      if (a.type === ImAttachmentType.AI_MESSAGE && (!a.chatId || !a.chatMessageId)) {
         throw new BadRequestException('chatId и chatMessageId обязательны для type=ai_message');
       }
     });

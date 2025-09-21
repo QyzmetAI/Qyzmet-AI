@@ -27,25 +27,21 @@ export function MessageActions(props: MessageActionsProps): JSX.Element {
       {
         key: "openInCanvas" as const,
         label: t("chat.actions.openInCanvas", { defaultValue: actionsCopy.openInCanvas }),
-        icon: "📝",
         handler: onOpenInCanvas,
       },
       {
         key: "archive" as const,
         label: t("chat.actions.archive", { defaultValue: actionsCopy.archive }),
-        icon: "📦",
         handler: onArchive,
       },
       {
         key: "report" as const,
         label: t("chat.actions.report", { defaultValue: actionsCopy.report }),
-        icon: "🚩",
         handler: onReport,
       },
       {
         key: "delete" as const,
         label: t("chat.actions.delete", { defaultValue: actionsCopy.delete }),
-        icon: "🗑️",
         handler: onDelete,
       },
     ],
@@ -53,22 +49,22 @@ export function MessageActions(props: MessageActionsProps): JSX.Element {
   );
 
   return (
-    <div className="flex flex-wrap gap-1">
-      {actions.map((action) => (
-        <Button
-          key={action.key}
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={action.handler}
-          disabled={disabled || !action.handler}
-          className="px-2 text-xs text-text-secondary hover:text-primary"
-          title={action.label}
-        >
-          <span aria-hidden>{action.icon}</span>
-          <span className="sr-only">{action.label}</span>
-        </Button>
-      ))}
+    <div className="flex flex-wrap gap-2 sm:gap-3">
+      {actions
+        .filter((action) => Boolean(action.handler))
+        .map((action) => (
+          <Button
+            key={action.key}
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={action.handler as () => void}
+            disabled={disabled}
+            className="rounded-full border border-border-subtle bg-white px-4 text-xs font-semibold uppercase tracking-wide text-text-secondary hover:text-primary"
+          >
+            {action.label}
+          </Button>
+        ))}
     </div>
   );
 }
