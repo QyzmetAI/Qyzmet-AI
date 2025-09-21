@@ -3,7 +3,7 @@
 QyzmetAI is a bilingual productivity assistant for Kazakhstan civil servants. This monorepo hosts the web client, NestJS API, FastAPI model sidecar, and infrastructure tooling.
 
 ## Implementation Details
-- **API**: NestJS (Fastify) service with modules for authentication (password + simulated ECP/Aitu), chats with mentor mode, instant messaging over Socket.IO, templates, journal tasks, and analytics. Prisma maintains the PostgreSQL schema, MinIO stores canvas attachments, ClamAV guards file uploads, and Prometheus/OpenTelemetry expose metrics.
+- **API**: NestJS (Fastify) service with modules for authentication (password plus prepared ECP/Aitu integration interfaces), chats with mentor mode, instant messaging over Socket.IO, templates, journal tasks, and analytics. Prisma maintains the PostgreSQL schema, MinIO stores canvas attachments, ClamAV guards file uploads, and Prometheus/OpenTelemetry expose metrics.
 - **KazLLM Integration**: The API calls a FastAPI `model` sidecar that wraps KazLLM. The TypeScript LLM client uses timeouts, retries, and a circuit breaker, automatically falling back to a simplified `/infer/simple` endpoint. Responses pass JSON schema, language (CLD3), and template-specific validators before persisting.
 - **Database & Storage**: PostgreSQL keeps users, sessions, chats, IM conversations, cases, tasks, audit logs, and analytics snapshots. Redis powers session revocation and per-user LLM quotas. MinIO provides S3-compatible storage for exported DOCX/PDF files.
 - **Algorithms & Safeguards**: Prompt templates inject YAML front-matter, quota service enforces minute/day limits, banned-phrase and required-section checks protect generated documents, and docxtemplater + headless LibreOffice render official-ready DOCX/PDF output.
